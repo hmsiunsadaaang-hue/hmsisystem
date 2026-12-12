@@ -15,6 +15,7 @@
       --color-muted: #94A3B8;
       --color-green: #16A34A;
       --color-secondary-btn: #334155;
+      --color-blue-read: #38BDF8;
     }
 
     * {
@@ -214,7 +215,7 @@
 
     .btn-row > button {
       flex: 1;
-      min-width: 150px;
+      min-width: 120px;
     }
 
     /* GRID MENU KOTAK 1:1 BERJEJER KE SAMPING */
@@ -330,6 +331,83 @@
       display: none;
     }
 
+    /* Tambahan CSS Khusus Chat & Meeting (tidak mengubah style lama) */
+    .chat-messages-scroll {
+      background-color: #0b1222;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      height: 54vh;
+      min-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .chat-bubble {
+      border-radius: 16px;
+      padding: 12px 14px;
+      max-width: 84%;
+      border: 1.5px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      word-break: break-word;
+    }
+
+    .chat-bubble.mine {
+      background-color: #2A1B2E;
+      border-color: var(--color-yellow);
+      align-self: flex-end;
+    }
+
+    .chat-bubble.peer {
+      background-color: var(--color-card);
+      border-color: #334155;
+      align-self: flex-start;
+    }
+
+    .chat-bubble.selected {
+      background-color: #3B1D38;
+      border-color: var(--color-red);
+      border-width: 2px;
+    }
+
+    .chat-bubble-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-bubble-footer {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    .meeting-iframe {
+      width: 100%;
+      height: 66vh;
+      min-height: 440px;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      background: #000;
+      margin-top: 8px;
+    }
+
+    .record-video-player {
+      width: 100%;
+      max-height: 55vh;
+      border-radius: 10px;
+      background: #000;
+      margin: 8px 0;
+    }
+
     #toastBox {
       position: fixed;
       bottom: 32px;
@@ -374,7 +452,7 @@
       border: 1px solid var(--color-yellow);
       border-radius: 14px;
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 20px;
@@ -427,7 +505,7 @@
   <div id="rootContainer"></div>
   <div id="toastBox"></div>
 
-  <!-- Modal Dinamis untuk Konfirmasi Hapus & Form Edit Riwayat Super Admin -->
+  <!-- Modal Dinamis untuk Konfirmasi Hapus & Form Edit -->
   <div id="customDialogModal" class="modal-overlay">
     <div class="dialog-box">
       <div class="dialog-title" id="customDialogTitle"></div>
@@ -484,7 +562,7 @@
     // =========================================================================
     // KONFIGURASI API SERVICE & LOGO GITHUB (SINKRON DENGAN ApiService.kt)
     // =========================================================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwGhZ7MstNmdq8bh7fVxZK00EseRm4RxdATzihYPlntrIfpMjVlGDuLxsjXAPAs95RxKw/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3uQ-8jgq0DxppOUJ6jjqX-R-xVOqWGSx8ahhesKeMEWUAJXmbRAr_aYzcr89_VQNN-Q/exec";
 
     const LOGO_CANDIDATES = [
       "logo-hmsi.png",
@@ -527,6 +605,7 @@
     const COLOR_TEXT = "#F8FAFC";
     const COLOR_MUTED = "#94A3B8";
     const COLOR_GREEN = "#16A34A";
+    const COLOR_BLUE_READ = "#38BDF8";
 
     let currentScreenState = "LOGIN";
 
@@ -543,6 +622,44 @@
     let endingBalance = 0;
     let qrisUrl = "";
     let bankAccountsList = [];
+    let uangKasNominal = 20000;
+
+    let iuranMenusList = [];
+    let iuranPaymentsList = [];
+    let activeIuranObj = null;
+
+    let meetingsList = [];
+    let activeMeetingObj = null;
+    let useBackCameraInMeeting = false;
+    const meetingServerOptions = [
+      ["Server Utama — Tanpa Login (meet.ffmuc.net)", "https://meet.ffmuc.net"],
+      ["Server Cadangan 1 — Tanpa Login (jitsi.riot.im)", "https://jitsi.riot.im"],
+      ["Server Cadangan 2 — Tanpa Login (meet.guifi.net)", "https://meet.guifi.net"]
+    ];
+
+    // State Screen Record Meeting Web (Video + Suara)
+    let webRecDisplayStream = null;
+    let webRecMicStream = null;
+    let webRecAudioCtx = null;
+    let webRecMediaRecorder = null;
+    let webRecChunks = [];
+    let isWebRecording = false;
+    let lastWebRecordUrl = "";
+    let lastWebRecordFileName = "";
+    let onWebRecordStateChanged = null;
+
+    // State Chat & Telepon
+    let chatPeerId = "";
+    let chatPeerName = "";
+    let chatMessagesList = [];
+    let callHistoryList = [];
+    let lastNotifiedCallId = "";
+    let lastNotifiedChatId = "";
+    let isChatSelectMode = false;
+    let selectedChatIds = new Set();
+    let isIncomingCallDialogShowing = false;
+    let callPollTimer = null;
+    let chatRefreshTimer = null;
 
     let transactionsList = [];
     let uangKasList = [];
@@ -622,10 +739,19 @@
     function setupBackNavigationHandler() {
       window.history.replaceState({ screen: "LOGIN" }, "");
       window.addEventListener("popstate", () => {
-        if (currentScreenState.startsWith("ACC_SUB_")) {
+        if (currentScreenState === "CHAT_ROOM") {
+          stopChatAutoRefresh();
+          isChatSelectMode = false;
+          selectedChatIds.clear();
+          showChatAndCallHubScreen(false);
+        } else if (currentScreenState === "MEETING_ROOM") {
+          showMeetingListScreen(false);
+        } else if (currentScreenState.startsWith("ACC_SUB_")) {
           showAccountingHubScreen(false);
         } else if ([
-          "ACCOUNTING_HUB", "UANG_KAS", "JADWAL_PIKET", "LIHAT_JADWAL_PIKET_ALL",
+          "ACCOUNTING_HUB", "UANG_KAS", "DYNAMIC_IURAN", "CHAT_CALL_HUB",
+          "MEETING_LIST", "MEETING_SETTING",
+          "JADWAL_PIKET", "LIHAT_JADWAL_PIKET_ALL",
           "ABSEN_PIKET", "RIWAYAT_PIKET_SAYA", "MONITORING_PIKET",
           "DENDA", "USER_SETTING"
         ].includes(currentScreenState)) {
@@ -646,9 +772,157 @@
     }
 
     // =========================================================================
-    // CUSTOM ALERTDIALOG HELPER (KONFIRMASI HAPUS & FORM EDIT SUPER ADMIN)
+    // POLLING NOTIFIKASI TELEPON MASUK & CHAT BARU (REALTIME SINKRON ANDROID)
     // =========================================================================
-    function showCustomConfirmDialog(title, message, confirmLabel, onConfirm) {
+    function startIncomingCallPolling() {
+      stopIncomingCallPolling();
+      pollIncomingCallOnce();
+      callPollTimer = setInterval(pollIncomingCallOnce, 6000);
+    }
+
+    function stopIncomingCallPolling() {
+      if (callPollTimer) {
+        clearInterval(callPollTimer);
+        callPollTimer = null;
+      }
+    }
+
+    function stopChatAutoRefresh() {
+      if (chatRefreshTimer) {
+        clearInterval(chatRefreshTimer);
+        chatRefreshTimer = null;
+      }
+    }
+
+    function playIncomingCallBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.35, 0.7].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.value = 0.14;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function pollIncomingCallOnce() {
+      if (!currentUserId && !currentUserName) return;
+      ApiService.post({
+        action: "pollIncomingCall",
+        userId: currentUserId,
+        userName: currentUserName
+      }, (res) => {
+        if (res.status !== "success") return;
+
+        // 1. Panggilan Telepon Masuk
+        const inc = res.incomingCall;
+        if (inc && inc.ID_Call && inc.ID_Call !== lastNotifiedCallId) {
+          lastNotifiedCallId = inc.ID_Call;
+          const callerName = inc.Caller_Nama || "Anggota HMSI";
+          const roomUrl = inc.Room_URL || "";
+          playIncomingCallBeep();
+          triggerBrowserNotification(
+            "HMSI_CALL_ALERT",
+            "📞 Panggilan Masuk HMSI",
+            `${callerName} sedang menelepon kamu! Klik untuk menjawab.`
+          );
+          if (!isIncomingCallDialogShowing) {
+            isIncomingCallDialogShowing = true;
+            showCustomConfirmDialog(
+              "📞 Panggilan Masuk",
+              `${callerName} sedang menelepon kamu.\n\nApakah kamu ingin mengangkat panggilan suara sekarang?`,
+              "✅ Angkat Telepon",
+              () => {
+                isIncomingCallDialogShowing = false;
+                updateCallStatusRemote(inc.ID_Call, "ACCEPTED");
+                if (roomUrl.startsWith("http")) {
+                  window.open(buildNoLoginMeetingUrl(roomUrl, true, false), "_blank");
+                } else {
+                  toast("Link ruang telepon tidak tersedia.");
+                }
+              },
+              "❌ Tolak",
+              () => {
+                isIncomingCallDialogShowing = false;
+                updateCallStatusRemote(inc.ID_Call, "REJECTED");
+                toast(`Panggilan dari ${callerName} ditolak.`);
+              }
+            );
+          }
+        }
+
+        // 2. Chat Baru Belum Dibaca
+        const unreadCount = Number(res.unreadChatCount || 0);
+        const latestChat = res.latestUnreadChat;
+        if (latestChat && unreadCount > 0) {
+          const cid = String(latestChat.ID_Chat || "");
+          const sId = String(latestChat.Sender_ID || "");
+          const sName = String(latestChat.Sender_Nama || "Anggota HMSI");
+          const msgTxt = String(latestChat.Message_Text || "").trim();
+          const imgUrl = String(latestChat.Image_URL || "-");
+
+          const isCurrentlyChattingWithSender =
+            currentScreenState === "CHAT_ROOM" &&
+            (sId.toLowerCase() === chatPeerId.toLowerCase() || sName.toLowerCase() === chatPeerName.toLowerCase());
+
+          if (cid && cid !== lastNotifiedChatId && !isCurrentlyChattingWithSender) {
+            lastNotifiedChatId = cid;
+            const preview = msgTxt
+              ? msgTxt
+              : (imgUrl.startsWith("http") ? "📷 Mengirim gambar / struk" : "Pesan baru masuk");
+            const notifTitle = unreadCount > 1
+              ? `💬 Chat Baru dari ${sName} (+${unreadCount} belum dibaca)`
+              : `💬 Pesan Baru dari ${sName}`;
+            triggerBrowserNotification("HMSI_CHAT_ALERT", notifTitle, preview);
+            toast(`${notifTitle}: ${preview.substring(0, 50)}`);
+          }
+        }
+      });
+    }
+
+    function updateCallStatusRemote(callId, status) {
+      ApiService.post({
+        action: "updateCallStatus",
+        callId: callId,
+        newStatus: status
+      }, () => {});
+    }
+
+    function buildNoLoginMeetingUrl(rawUrl, isVoiceOnly = false, useBackCam = false) {
+      const cleanBase = String(rawUrl || "").trim().replace(/^https:\/\/meet\.jit\.si\//i, "https://meet.ffmuc.net/");
+      const displayLabel = currentUserRole ? `${currentUserName} (${currentUserRole})` : (currentUserName || "Anggota HMSI");
+      const encodedName = encodeURIComponent(displayLabel);
+      const encodedEmail = encodeURIComponent(`${currentUserUsername || "anggota"}@hmsi.app`);
+      const facingMode = useBackCam ? "environment" : "user";
+      const videoMuted = isVoiceOnly ? "true" : "false";
+      return `${cleanBase}#userInfo.displayName=%22${encodedName}%22` +
+        `&userInfo.email=%22${encodedEmail}%22` +
+        `&config.prejoinPageEnabled=false` +
+        `&config.prejoinConfig.enabled=false` +
+        `&config.requireDisplayName=false` +
+        `&config.startWithAudioMuted=false` +
+        `&config.startWithVideoMuted=${videoMuted}` +
+        `&config.disableDeepLinking=true` +
+        `&config.constraints.video.facingMode=%22${facingMode}%22` +
+        `&config.toolbarButtons=%5B%22microphone%22%2C%22camera%22%2C%22toggle-camera%22%2C%22desktop%22%2C%22chat%22%2C%22raisehand%22%2C%22tileview%22%2C%22settings%22%2C%22hangup%22%5D` +
+        `&interfaceConfig.SHOW_JITSI_WATERMARK=false` +
+        `&interfaceConfig.SHOW_WATERMARK_FOR_GUESTS=false` +
+        `&interfaceConfig.SHOW_BRAND_WATERMARK=false` +
+        `&interfaceConfig.SHOW_POWERED_BY=false`;
+    }
+
+    // =========================================================================
+    // CUSTOM ALERTDIALOG HELPER (KONFIRMASI HAPUS, INFO & FORM EDIT)
+    // =========================================================================
+    function showCustomConfirmDialog(title, message, confirmLabel, onConfirm, cancelLabel = "Batal", onCancel = null) {
       const modal = document.getElementById("customDialogModal");
       const titleEl = document.getElementById("customDialogTitle");
       const bodyEl = document.getElementById("customDialogBody");
@@ -662,19 +936,23 @@
       msgDiv.textContent = message;
       bodyEl.appendChild(msgDiv);
 
+      btnConfirm.style.display = "block";
       btnConfirm.textContent = confirmLabel || "Ya";
+      btnCancel.style.display = "block";
+      btnCancel.textContent = cancelLabel || "Batal";
       modal.classList.add("active");
 
       btnConfirm.onclick = () => {
         modal.classList.remove("active");
-        onConfirm();
+        if (onConfirm) onConfirm();
       };
       btnCancel.onclick = () => {
         modal.classList.remove("active");
+        if (onCancel) onCancel();
       };
     }
 
-    function showCustomFormDialog(title, bodyElements, confirmLabel, onConfirm) {
+    function showCustomFormDialog(title, bodyElements, confirmLabel, onConfirm, hideConfirm = false) {
       const modal = document.getElementById("customDialogModal");
       const titleEl = document.getElementById("customDialogTitle");
       const bodyEl = document.getElementById("customDialogBody");
@@ -685,12 +963,15 @@
       bodyEl.innerHTML = "";
       bodyElements.forEach((el) => bodyEl.appendChild(el));
 
+      btnConfirm.style.display = hideConfirm ? "none" : "block";
       btnConfirm.textContent = confirmLabel || "Simpan";
+      btnCancel.style.display = "block";
+      btnCancel.textContent = hideConfirm ? "Tutup" : "Batal";
       modal.classList.add("active");
 
       btnConfirm.onclick = () => {
         modal.classList.remove("active");
-        onConfirm();
+        if (onConfirm) onConfirm();
       };
       btnCancel.onclick = () => {
         modal.classList.remove("active");
@@ -698,7 +979,7 @@
     }
 
     // =========================================================================
-    // SISTEM NOTIFIKASI & POPUP PENGINGAT (UANG KAS & PIKET)
+    // SISTEM NOTIFIKASI & POPUP PENGINGAT (UANG KAS DINAMIS & PIKET)
     // =========================================================================
     function getCurrentIndonesianMonthName() {
       const monthNames = [
@@ -775,11 +1056,12 @@
         kasStatusThisMonth.toLowerCase().includes("approved") ||
         kasStatusThisMonth.toLowerCase().includes("pending");
 
+      const kasNomFmt = formatRupiah(uangKasNominal);
       if (!isKasPaidOrPending) {
         triggerBrowserNotification(
           "HMSI_KAS_ALERT",
           `💵 Tagihan Uang Kas Bulan ${currentMonthName}`,
-          `Halo ${currentUserName}, kamu belum membayar Uang Kas HMSI bulan ${currentMonthName} (Rp 20.000). Yuk segera lakukan pembayaran!`
+          `Halo ${currentUserName}, kamu belum membayar Uang Kas HMSI bulan ${currentMonthName} (${kasNomFmt}). Yuk segera lakukan pembayaran!`
         );
 
         if (showPopupIfUnpaidKas && !hasShownInitialKasPopup) {
@@ -821,7 +1103,7 @@
       const msgEl = document.getElementById("kasAlertMessage");
       msgEl.textContent =
         `Halo ${currentUserName}!\n\n` +
-        `Sistem mendeteksi kamu BELUM membayar Uang Kas bulan ${monthName} (Rp 20.000).\n` +
+        `Sistem mendeteksi kamu BELUM membayar Uang Kas bulan ${monthName} (${formatRupiah(uangKasNominal)}).\n` +
         `Status saat ini: ${statusText}.\n\n` +
         `Silakan lakukan pembayaran (Tunai / Non-Tunai) di menu Uang Kas.`;
 
@@ -842,6 +1124,15 @@
     function showLoginScreen() {
       setScreenState("LOGIN", false);
       hasShownInitialKasPopup = false;
+      stopIncomingCallPolling();
+      stopChatAutoRefresh();
+      currentUserId = "";
+      currentUserName = "";
+      lastNotifiedCallId = "";
+      lastNotifiedChatId = "";
+      isChatSelectMode = false;
+      selectedChatIds.clear();
+      useBackCameraInMeeting = false;
       rootContainer.innerHTML = "";
 
       const container = document.createElement("div");
@@ -884,7 +1175,7 @@
       const etUser = createInput("Masukkan Username");
       const etPass = createInput("Masukkan Password", true, false);
 
-      const btnLogin = createPrimaryButton("MASUK KE SISTEM", () => {
+      const doLogin = () => {
         const u = etUser.value.trim();
         const p = etPass.value.trim();
         if (!u || !p) {
@@ -906,11 +1197,17 @@
             const rawRole = optSmart(userObj, "role", "status") || "User Biasa";
             currentUserRole = rawRole.toLowerCase() === "user basa" ? "User Biasa" : rawRole;
             currentUserDivisi = optSmart(userObj, "divisi", "divisi_jabatan");
+            startIncomingCallPolling();
             refreshAllDataAndShow(true, () => showDashboardScreen());
           } else {
             toast(res.message || "Gagal Login");
           }
         });
+      };
+
+      const btnLogin = createPrimaryButton("MASUK KE SISTEM", doLogin);
+      etPass.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") doLogin();
       });
 
       card.appendChild(etUser);
@@ -939,6 +1236,11 @@
           endingBalance = Number(res.endingBalance || 0);
           qrisUrl = res.qrisUrl || "";
           bankAccountsList = Array.isArray(res.bankAccounts) ? res.bankAccounts : [];
+          const parsedKasNom = Number(res.uangKasNominal || 20000);
+          uangKasNominal = parsedKasNom > 0 ? parsedKasNom : 20000;
+          iuranMenusList = Array.isArray(res.iuranMenus) ? res.iuranMenus : [];
+          iuranPaymentsList = Array.isArray(res.iuranPayments) ? res.iuranPayments : [];
+          meetingsList = Array.isArray(res.meetings) ? res.meetings : [];
           transactionsList = Array.isArray(res.transactions) ? res.transactions : [];
           uangKasList = Array.isArray(res.uangKas) ? res.uangKas : [];
           jadwalPiketList = Array.isArray(res.jadwalPiket) ? res.jadwalPiket : [];
@@ -958,6 +1260,7 @@
     // =========================================================================
     function showDashboardScreen(pushHistory = true) {
       setScreenState("DASHBOARD", pushHistory);
+      stopChatAutoRefresh();
       rootContainer.innerHTML = "";
 
       const topRow = document.createElement("div");
@@ -971,7 +1274,7 @@
 
       const balanceCard = createCardLayout(COLOR_RED);
       balanceCard.appendChild(createLabel("SALDO KAS ORGANISASI HMSI (LIVE)", 12, COLOR_YELLOW, true));
-      balanceCard.appendChild(createLabel("Starting Balance (Otomatis +Kas/+Denda -Pengeluaran):", 12, COLOR_TEXT, false));
+      balanceCard.appendChild(createLabel("Starting Balance (Otomatis +Kas/+Iuran/+Denda -Pengeluaran):", 12, COLOR_TEXT, false));
       balanceCard.appendChild(createLabel(formatRupiah(startingBalance), 24, COLOR_YELLOW, true));
       balanceCard.appendChild(createLabel(`Ending Balance: ${formatRupiah(endingBalance)}`, 14, COLOR_TEXT, true));
       topRow.appendChild(balanceCard);
@@ -992,7 +1295,28 @@
       if (isAccountingAccessRole()) {
         menuItems.push(["📊", "Accounting", () => showAccountingHubScreen()]);
       }
-      menuItems.push(["💵", "Uang Kas", () => showUangKasScreen()]);
+      menuItems.push(["💵", `Uang Kas\n(${formatRupiah(uangKasNominal)})`, () => showUangKasScreen()]);
+
+      // Menu Tagihan Iuran Dinamis (bisa lebih dari 1, muncul otomatis jika status AKTIF)
+      iuranMenusList.forEach((iur) => {
+        const stAktif = optSmart(iur, "Status_Aktif", "status_aktif");
+        if (stAktif.toLowerCase() === "aktif") {
+          const nm = optSmart(iur, "Nama_Iuran", "nama_iuran") || "Tagihan Iuran";
+          const nom = Number(optSmart(iur, "Nominal", "nominal")) || 0;
+          const itemCopy = Object.assign({}, iur);
+          menuItems.push(["💳", `${nm}\n(${formatRupiah(nom)})`, () => showDynamicIuranScreen(itemCopy)]);
+        }
+      });
+
+      // Fitur Chat & Telepon (dapat diakses semua user)
+      menuItems.push(["💬", "Chat &\nTelepon", () => showChatAndCallHubScreen()]);
+
+      // Fitur Meeting (semua user) & Meeting Setting (Super Admin, Ketua, Wakahim)
+      menuItems.push(["📹", "Meeting\nHMSI", () => showMeetingListScreen()]);
+      if (isFullAccessRole()) {
+        menuItems.push(["🎬", "Meeting\nSetting", () => showMeetingSettingScreen()]);
+      }
+
       menuItems.push(["📆", "Jadwal Piket\n(Semua User)", () => showLihatJadwalPiketSemuaUserScreen()]);
       if (isFullAccessRole()) {
         menuItems.push(["📅", "Kelola Jadwal\nPiket", () => showKelolaJadwalPiketScreen()]);
@@ -1083,7 +1407,7 @@
         card.appendChild(pLbl);
       }
       if (!kasPaidOrPending) {
-        const kLbl = createLabel(`• 💵 Kamu BELUM membayar Uang Kas bulan ${currentMonthName} (Rp 20.000). Segera lakukan pembayaran di menu Uang Kas.`, 13, COLOR_YELLOW, true);
+        const kLbl = createLabel(`• 💵 Kamu BELUM membayar Uang Kas bulan ${currentMonthName} (${formatRupiah(uangKasNominal)}). Segera lakukan pembayaran di menu Uang Kas.`, 13, COLOR_YELLOW, true);
         kLbl.style.cursor = "pointer";
         kLbl.onclick = () => showUangKasScreen();
         card.appendChild(kLbl);
@@ -1218,14 +1542,17 @@
       const summaryCard = createCardLayout(COLOR_RED);
       summaryCard.appendChild(createLabel(`Starting Balance Terkini: ${formatRupiah(startingBalance)}`, 16, COLOR_YELLOW, true));
       summaryCard.appendChild(createLabel(`Ending Balance: ${formatRupiah(endingBalance)}`, 14, COLOR_TEXT, false));
-      summaryCard.appendChild(createLabel("*Otomatis bertambah saat Kas/Denda disetujui & berkurang saat Pengeluaran dibuat.", 11, COLOR_TEXT, false));
+      summaryCard.appendChild(createLabel(`Nominal Uang Kas Aktif: ${formatRupiah(uangKasNominal)}/Bulan`, 13, COLOR_YELLOW, true));
+      summaryCard.appendChild(createLabel("*Otomatis bertambah saat Kas/Iuran/Denda disetujui & berkurang saat Pengeluaran dibuat.", 11, COLOR_TEXT, false));
       rootContainer.appendChild(summaryCard);
 
       const subMenus = [
         ["💰", "Kelola Saldo\nAwal & Riwayat", () => showAccSubStartingBalance()],
         ["🧾", "Buat Invoice /\nPengeluaran", () => showAccSubInputExpense()],
-        ["✅", "Verifikasi Kas\n& Denda", () => showAccSubVerification()],
+        ["✅", "Verifikasi Kas,\nIuran & Denda", () => showAccSubVerification()],
         ["📋", "Cek Status Kas\nAnggota", () => showAccSubMemberKasStatus()],
+        ["🏷️", "Kelola Menu\nTagihan Iuran", () => showAccSubManageIuran()],
+        ["⚙️", "Uang Kas\nSetting", () => showAccSubUangKasSetting()],
         ["🏦", "Atur QRIS &\nRekening Bank", () => showAccSubPaymentSettings()],
         ["📄", "Buku Kas &\nExport PDF", () => showAccSubLedgerAndPdf()]
       ];
@@ -1247,7 +1574,7 @@
       infoCard.appendChild(createLabel("Starting Balance Saat Ini (Live GSheet):", 13, COLOR_TEXT, false));
       infoCard.appendChild(createLabel(formatRupiah(startingBalance), 24, COLOR_YELLOW, true));
       infoCard.appendChild(createLabel(`Ending Balance Berjalan: ${formatRupiah(endingBalance)}`, 14, COLOR_TEXT, false));
-      infoCard.appendChild(createLabel("Info: Pembayaran Kas & Denda yang disetujui otomatis menambah Starting Balance, dan semua Pengeluaran otomatis mengurangi Starting Balance.", 12, COLOR_YELLOW, false));
+      infoCard.appendChild(createLabel("Info: Pembayaran Kas, Iuran & Denda yang disetujui otomatis menambah Starting Balance, dan semua Pengeluaran otomatis mengurangi Starting Balance.", 12, COLOR_YELLOW, false));
       rootContainer.appendChild(infoCard);
 
       const isEditor = isAccountingAccessRole();
@@ -1309,7 +1636,7 @@
 
       const historyCard = createCardLayout();
       historyCard.appendChild(createLabel("📜 Riwayat Perubahan Starting Balance (Terbaru di Atas)", 17, COLOR_YELLOW, true));
-      historyCard.appendChild(createLabel("Mencatat seluruh mutasi manual, Uang Kas disetujui (+), Denda disetujui (+), dan Pengeluaran (-):", 12, COLOR_MUTED, false));
+      historyCard.appendChild(createLabel("Mencatat seluruh mutasi manual, Uang Kas disetujui (+), Iuran disetujui (+), Denda disetujui (+), dan Pengeluaran (-):", 12, COLOR_MUTED, false));
 
       const combinedLogs = [...startingBalanceHistoryList];
       combinedLogs.sort((a, b) => String(b.tanggal || "").localeCompare(String(a.tanggal || "")));
@@ -1335,7 +1662,6 @@
           itemBox.appendChild(createLabel(`Transaksi: ${mode} (${signSymbol}${formatRupiah(inpAmt)})`, 13, COLOR_TEXT, true));
           itemBox.appendChild(createLabel(`Saldo Sebelumnya: ${formatRupiah(prevBal)} ➔ Menjadi: ${formatRupiah(newBal)}`, 13, badgeColor, true));
 
-          // KHUSUS SUPER ADMIN: Tombol Edit & Hapus Riwayat Starting Balance
           if (hasRole("Super Admin")) {
             const adminRow = document.createElement("div");
             adminRow.className = "btn-row";
@@ -1484,7 +1810,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // ANAK MENU ACCOUNTING 3C: VERIFIKASI UANG KAS & DENDA (ANTI KLIK DUA KALI)
+    // ANAK MENU ACCOUNTING 3C: VERIFIKASI UANG KAS, TAGIHAN IURAN & DENDA (ANTI KLIK DUA KALI)
     // -------------------------------------------------------------------------
     function showAccSubVerification() {
       setScreenState("ACC_SUB_VERIF");
@@ -1492,7 +1818,7 @@
       rootContainer.innerHTML = "";
 
       rootContainer.appendChild(createSecondaryButton("← Kembali ke Menu Accounting", () => showAccountingHubScreen()));
-      rootContainer.appendChild(createLabel("VERIFIKASI UANG KAS & DENDA", 20, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel("VERIFIKASI KAS, IURAN & DENDA", 20, COLOR_YELLOW, true));
       rootContainer.appendChild(createLabel("*Saat disetujui (APPROVE), nominal otomatis menambah Starting Balance & tercatat di Riwayat Starting Balance.", 12, COLOR_MUTED, false));
 
       let pendingCount = 0;
@@ -1503,7 +1829,7 @@
           const idKas = optSmart(item, "ID_Kas", "id_kas");
           const nama = optSmart(item, "Nama", "nama");
           const bulan = optSmart(item, "Bulan", "bulan");
-          const nom = Number(optSmart(item, "Nominal", "nominal")) || 20000;
+          const nom = Number(optSmart(item, "Nominal", "nominal")) || uangKasNominal;
           const bukti = optSmart(item, "URL_Bukti_Drive", "url_bukti_drive");
           const catatan = optSmart(item, "Catatan_Bendahara", "catatan_bendahara");
           const metodeInfo = (catatan.toLowerCase().includes("tunai") || bukti.toUpperCase().includes("TUNAI"))
@@ -1512,6 +1838,27 @@
 
           const card = createCardLayout();
           card.appendChild(createVerificationRow("KAS", idKas, `UANG KAS: ${nama}\nBulan: ${bulan} • ${formatRupiah(nom)}\nMetode: ${metodeInfo}`, bukti));
+          rootContainer.appendChild(card);
+        }
+      });
+
+      // Antrean Verifikasi Tagihan Iuran Editable
+      iuranPaymentsList.forEach((item) => {
+        const st = optSmart(item, "Status", "status");
+        if (st.toLowerCase() === "pending") {
+          pendingCount++;
+          const idBayar = optSmart(item, "ID_Bayar", "id_bayar");
+          const namaIuran = optSmart(item, "Nama_Iuran", "nama_iuran") || "Tagihan Iuran";
+          const nama = optSmart(item, "Nama", "nama");
+          const nom = Number(optSmart(item, "Nominal", "nominal")) || 0;
+          const bukti = optSmart(item, "URL_Bukti_Drive", "url_bukti_drive");
+          const catatan = optSmart(item, "Catatan_Bendahara", "catatan_bendahara");
+          const metodeInfo = (catatan.toLowerCase().includes("tunai") || bukti.toUpperCase().includes("TUNAI"))
+            ? "💵 TUNAI (Cash)"
+            : "💳 NON-TUNAI (Transfer/QRIS)";
+
+          const card = createCardLayout();
+          card.appendChild(createVerificationRow("IURAN", idBayar, `IURAN (${namaIuran}): ${nama}\nNominal: ${formatRupiah(nom)}\nMetode: ${metodeInfo}`, bukti));
           rootContainer.appendChild(card);
         }
       });
@@ -1533,7 +1880,7 @@
 
       if (pendingCount === 0) {
         const emptyCard = createCardLayout();
-        emptyCard.appendChild(createLabel("🎉 Tidak ada antrean bukti bayar Uang Kas atau Denda yang berstatus Pending.", 14, COLOR_GREEN, true));
+        emptyCard.appendChild(createLabel("🎉 Tidak ada antrean bukti bayar Uang Kas, Iuran, atau Denda yang berstatus Pending.", 14, COLOR_GREEN, true));
         rootContainer.appendChild(emptyCard);
       }
     }
@@ -1598,7 +1945,7 @@
 
       rootContainer.appendChild(createSecondaryButton("← Kembali ke Menu Accounting", () => showAccountingHubScreen()));
       rootContainer.appendChild(createLabel("CEK STATUS KAS ANGGOTA", 20, COLOR_YELLOW, true));
-      rootContainer.appendChild(createLabel("Membandingkan daftar seluruh anggota di tab Users dengan pembayaran kas per bulan (Rp 20.000/bulan):", 13, COLOR_MUTED, false));
+      rootContainer.appendChild(createLabel(`Membandingkan daftar seluruh anggota di tab Users dengan pembayaran kas per bulan (${formatRupiah(uangKasNominal)}/bulan):`, 13, COLOR_MUTED, false));
 
       const filterCard = createCardLayout();
       filterCard.appendChild(createLabel("Pilih Bulan Pemeriksaan:", 14, COLOR_YELLOW, true));
@@ -1937,21 +2284,278 @@
       renderFilteredLedger();
     }
 
+    // -------------------------------------------------------------------------
+    // ANAK MENU ACCOUNTING 3G (FITUR BARU): UANG KAS SETTING (NOMINAL EDITABLE)
+    // -------------------------------------------------------------------------
+    function showAccSubUangKasSetting() {
+      setScreenState("ACC_SUB_KAS_SETTING");
+      rootContainer.innerHTML = "";
+
+      rootContainer.appendChild(createSecondaryButton("← Kembali ke Menu Accounting", () => showAccountingHubScreen()));
+      rootContainer.appendChild(createLabel("UANG KAS SETTING", 20, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel("Atur nominal tagihan Uang Kas bulanan HMSI secara dinamis tanpa hardcode.", 13, COLOR_MUTED, false));
+
+      const currentCard = createCardLayout(COLOR_RED);
+      currentCard.appendChild(createLabel("Nominal Uang Kas Aktif Saat Ini:", 13, COLOR_TEXT, false));
+      currentCard.appendChild(createLabel(`${formatRupiah(uangKasNominal)} / Bulan`, 24, COLOR_YELLOW, true));
+      rootContainer.appendChild(currentCard);
+
+      const formCard = createCardLayout();
+      formCard.appendChild(createLabel("Edit Nominal Uang Kas Bulanan", 16, COLOR_YELLOW, true));
+      const etNominalKas = createInput("Masukkan nominal baru (contoh: 25000)", false, true);
+      etNominalKas.value = String(uangKasNominal);
+
+      const btnSaveKasNom = createPrimaryButton("💾 SIMPAN NOMINAL UANG KAS", () => {
+        const num = Number(etNominalKas.value.trim()) || 0;
+        if (num <= 0) {
+          toast("Nominal Uang Kas harus lebih besar dari Rp 0!");
+          return;
+        }
+        btnSaveKasNom.disabled = true;
+        btnSaveKasNom.textContent = "⏳ Menyimpan...";
+        ApiService.post({
+          action: "updateUangKasSetting",
+          nominal: num,
+          updatedBy: currentUserName
+        }, (res) => {
+          toast(res.message || "Nominal Uang Kas diperbarui");
+          refreshAllDataAndShow(() => showAccSubUangKasSetting());
+        });
+      });
+
+      formCard.appendChild(etNominalKas);
+      formCard.appendChild(btnSaveKasNom);
+      rootContainer.appendChild(formCard);
+    }
+
+    // -------------------------------------------------------------------------
+    // ANAK MENU ACCOUNTING 3H (FITUR BARU): KELOLA MENU TAGIHAN IURAN EDITABLE
+    // -------------------------------------------------------------------------
+    function showAccSubManageIuran() {
+      setScreenState("ACC_SUB_IURAN_MANAGE");
+      rootContainer.innerHTML = "";
+
+      rootContainer.appendChild(createSecondaryButton("← Kembali ke Menu Accounting", () => showAccountingHubScreen()));
+      rootContainer.appendChild(createLabel("KELOLA MENU TAGIHAN IURAN", 20, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel("Bendahara dapat membuat lebih dari 1 menu iuran, mengedit nama/nominal/batas tanggal, memunculkan/menghilangkan menu di Dashboard, atau menghapusnya.", 13, COLOR_MUTED, false));
+
+      let selectedDeadline = getTodayFormatted();
+
+      const addCard = createCardLayout();
+      addCard.appendChild(createLabel("➕ Buat Menu Tagihan Iuran Baru", 17, COLOR_YELLOW, true));
+      const etNama = createInput("Nama Tagihan Iuran (contoh: Iuran PDH / Makrab)");
+      const etNominal = createInput("Nominal Tagihan (Rp)", false, true);
+      const tvDeadline = createLabel(`Tanggal Maksimal Bayar: ${selectedDeadline}`, 14, COLOR_TEXT, true);
+
+      const dateInput = document.createElement("input");
+      dateInput.type = "date";
+      dateInput.className = "input-field";
+      dateInput.value = selectedDeadline;
+      dateInput.addEventListener("change", () => {
+        if (dateInput.value) {
+          selectedDeadline = dateInput.value;
+          tvDeadline.textContent = `Tanggal Maksimal Bayar: ${selectedDeadline}`;
+        }
+      });
+
+      const spStatus = createSpinner(["AKTIF (Munculkan di Menu Utama)", "NONAKTIF (Sembunyikan)"]);
+
+      const btnAddIuran = createPrimaryButton("➕ SIMPAN & BUAT MENU IURAN", () => {
+        const nm = etNama.value.trim();
+        const nom = Number(etNominal.value.trim()) || 0;
+        if (!nm || nom <= 0) {
+          toast("Nama Tagihan Iuran dan Nominal (> 0) wajib diisi!");
+          return;
+        }
+        const stCode = spStatus.selectedIndex === 0 ? "AKTIF" : "NONAKTIF";
+        btnAddIuran.disabled = true;
+        btnAddIuran.textContent = "⏳ Menyimpan...";
+        ApiService.post({
+          action: "manageIuranMenu",
+          subAction: "ADD",
+          namaIuran: nm,
+          nominal: nom,
+          tanggalMaksimal: selectedDeadline,
+          statusAktif: stCode,
+          updatedBy: currentUserName
+        }, (res) => {
+          toast(res.message || "Menu Iuran dibuat");
+          refreshAllDataAndShow(() => showAccSubManageIuran());
+        });
+      });
+
+      addCard.appendChild(etNama);
+      addCard.appendChild(etNominal);
+      addCard.appendChild(tvDeadline);
+      addCard.appendChild(dateInput);
+      addCard.appendChild(createLabel("Status Tampil di Menu Utama:", 12, COLOR_MUTED, false));
+      addCard.appendChild(spStatus);
+      addCard.appendChild(btnAddIuran);
+      rootContainer.appendChild(addCard);
+
+      const listCard = createCardLayout();
+      listCard.appendChild(createLabel(`📋 Daftar Menu Tagihan Iuran (${iuranMenusList.length} Menu)`, 17, COLOR_YELLOW, true));
+
+      if (iuranMenusList.length === 0) {
+        listCard.appendChild(createLabel("Belum ada menu tagihan iuran yang dibuat.", 13, COLOR_MUTED, false));
+      } else {
+        for (let i = iuranMenusList.length - 1; i >= 0; i--) {
+          const m = iuranMenusList[i];
+          const idIuran = optSmart(m, "ID_Iuran", "id_iuran");
+          const namaIuran = optSmart(m, "Nama_Iuran", "nama_iuran");
+          const nom = Number(optSmart(m, "Nominal", "nominal")) || 0;
+          const tglMax = normalizeDateString(optSmart(m, "Tanggal_Maksimal", "tanggal_maksimal")) || optSmart(m, "Tanggal_Maksimal", "tanggal_maksimal");
+          const stAktif = optSmart(m, "Status_Aktif", "status_aktif") || "AKTIF";
+          const isAktif = stAktif.toLowerCase() === "aktif";
+
+          const box = document.createElement("div");
+          box.className = "item-box";
+          box.appendChild(createLabel(`🏷️ ${namaIuran}`, 16, COLOR_YELLOW, true));
+          box.appendChild(createLabel(`Nominal: ${formatRupiah(nom)} | Batas Bayar: ${tglMax}`, 13, COLOR_TEXT, true));
+          box.appendChild(createLabel(
+            `Status Menu: ${isAktif ? "✔ AKTIF (Tampil di Dashboard)" : "⛔ NONAKTIF (Disembunyikan)"}`,
+            13,
+            isAktif ? COLOR_GREEN : COLOR_RED,
+            true
+          ));
+
+          const row1 = document.createElement("div");
+          row1.className = "btn-row";
+          row1.appendChild(createSecondaryButton(isAktif ? "🙈 Sembunyikan" : "👁️ Munculkan", () => {
+            ApiService.post({
+              action: "manageIuranMenu",
+              subAction: "TOGGLE",
+              idIuran: idIuran
+            }, (res) => {
+              toast(res.message || "Status diperbarui");
+              refreshAllDataAndShow(() => showAccSubManageIuran());
+            });
+          }));
+          row1.appendChild(createSecondaryButton("✏️ Edit", () => {
+            showEditIuranDialog(idIuran, namaIuran, nom, tglMax, isAktif);
+          }));
+
+          const row2 = document.createElement("div");
+          row2.className = "btn-row";
+          row2.appendChild(createSecondaryButton("👥 Cek Status", () => {
+            showIuranMemberStatusDialog(idIuran, namaIuran);
+          }));
+          row2.appendChild(createPrimaryButton("🗑️ Hapus", () => {
+            showCustomConfirmDialog(
+              "Hapus Menu Tagihan Iuran?",
+              `Hapus menu "${namaIuran}" dari daftar? Riwayat transaksi keuangan yang sudah Approved tetap aman di Buku Kas.`,
+              "Ya, Hapus",
+              () => {
+                ApiService.post({
+                  action: "manageIuranMenu",
+                  subAction: "DELETE",
+                  idIuran: idIuran
+                }, (res) => {
+                  toast(res.message || "Menu Iuran dihapus");
+                  refreshAllDataAndShow(() => showAccSubManageIuran());
+                });
+              }
+            );
+          }));
+
+          box.appendChild(row1);
+          box.appendChild(row2);
+          listCard.appendChild(box);
+        }
+      }
+      rootContainer.appendChild(listCard);
+    }
+
+    function showEditIuranDialog(idIuran, curNama, curNom, curDeadline, curAktif) {
+      const etNama = createInput("Nama Tagihan Iuran");
+      etNama.value = curNama;
+      const etNom = createInput("Nominal (Rp)", false, true);
+      etNom.value = String(curNom);
+      const etTgl = document.createElement("input");
+      etTgl.type = "date";
+      etTgl.className = "input-field";
+      etTgl.value = curDeadline || getTodayFormatted();
+      const spSt = createSpinner(["AKTIF", "NONAKTIF"]);
+      spSt.selectedIndex = curAktif ? 0 : 1;
+
+      showCustomFormDialog(
+        "Edit Menu Tagihan Iuran",
+        [
+          createLabel("Nama Tagihan:", 12, COLOR_MUTED, false), etNama,
+          createLabel("Nominal (Rp):", 12, COLOR_MUTED, false), etNom,
+          createLabel("Tanggal Maksimal Bayar:", 12, COLOR_MUTED, false), etTgl,
+          createLabel("Status Menu:", 12, COLOR_MUTED, false), spSt
+        ],
+        "Simpan Perubahan",
+        () => {
+          ApiService.post({
+            action: "manageIuranMenu",
+            subAction: "EDIT",
+            idIuran: idIuran,
+            namaIuran: etNama.value.trim(),
+            nominal: etNom.value.trim(),
+            tanggalMaksimal: etTgl.value,
+            statusAktif: spSt.value
+          }, (res) => {
+            toast(res.message || "Menu Iuran diperbarui");
+            refreshAllDataAndShow(() => showAccSubManageIuran());
+          });
+        }
+      );
+    }
+
+    function showIuranMemberStatusDialog(idIuran, namaIuran) {
+      const paid = [];
+      const pending = [];
+      const unpaid = [];
+
+      usersList.forEach((u) => {
+        const uid = getUserIdSmart(u);
+        const uname = getUserNameSmart(u);
+        let st = "BELUM BAYAR";
+        for (let i = iuranPaymentsList.length - 1; i >= 0; i--) {
+          const p = iuranPaymentsList[i];
+          const pIuran = optSmart(p, "ID_Iuran", "id_iuran");
+          const pUid = optSmart(p, "ID_User", "id_user");
+          const pNama = optSmart(p, "Nama", "nama");
+          if (pIuran === idIuran && (pUid.toLowerCase() === uid.toLowerCase() || pNama.toLowerCase() === uname.toLowerCase())) {
+            st = optSmart(p, "Status", "status") || "Pending";
+            break;
+          }
+        }
+        if (st.toLowerCase().includes("approved")) paid.push(`✔ ${uname}`);
+        else if (st.toLowerCase().includes("pending")) pending.push(`⏳ ${uname}`);
+        else unpaid.push(`❗ ${uname} (${st})`);
+      });
+
+      const els = [
+        createLabel(`✔ LUNAS (${paid.length}):`, 13, COLOR_GREEN, true),
+        createLabel(paid.length ? paid.join("\n") : "- Belum ada", 12, COLOR_TEXT, false),
+        createLabel(`\n⏳ PENDING (${pending.length}):`, 13, COLOR_YELLOW, true),
+        createLabel(pending.length ? pending.join("\n") : "- Tidak ada", 12, COLOR_YELLOW, false),
+        createLabel(`\n❗ BELUM BAYAR (${unpaid.length}):`, 13, COLOR_RED, true),
+        createLabel(unpaid.length ? unpaid.join("\n") : "- Semua sudah lunas!", 12, COLOR_TEXT, false)
+      ];
+
+      showCustomFormDialog(`Status Iuran: ${namaIuran}`, els, "", null, true);
+    }
+    // === BATAS BAGIAN 1 — LANJUTKAN TEMPEL BAGIAN 2 TEPAT DI BAWAH BARIS INI ===
     // =========================================================================
-    // 4. MODUL UANG KAS (TUNAI & NON-TUNAI + PREVIEW FOTO + FILTER PER USER LOGIN)
+    // 4. MODUL UANG KAS (NOMINAL DINAMIS + TUNAI & NON-TUNAI + PREVIEW + FILTER USER)
     // =========================================================================
     function showUangKasScreen() {
       setScreenState("UANG_KAS");
       rootContainer.innerHTML = "";
 
+      const kasNomFmt = formatRupiah(uangKasNominal);
       rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
-      rootContainer.appendChild(createLabel("MENU UANG KAS HMSI (RP 20.000)", 22, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel(`MENU UANG KAS HMSI (${kasNomFmt})`, 22, COLOR_YELLOW, true));
       rootContainer.appendChild(createPaymentInfoDisplayCard());
 
       const defaultMonthIdx = monthsList.findIndex((m) => m.toLowerCase() === getCurrentIndonesianMonthName().toLowerCase());
 
       const uploadCard = createCardLayout();
-      uploadCard.appendChild(createLabel("Form Pembayaran Uang Kas (Rp 20.000/Bulan)", 16, COLOR_YELLOW, true));
+      uploadCard.appendChild(createLabel(`Form Pembayaran Uang Kas (${kasNomFmt}/Bulan)`, 16, COLOR_YELLOW, true));
 
       uploadCard.appendChild(createLabel("Pilih Bulan:", 13, COLOR_MUTED, false));
       const spBulan = createSpinner(monthsList);
@@ -1964,7 +2568,6 @@
       let buktiKasB64 = "";
       const tvStatusFoto = createLabel("Wajib upload foto bukti bayar untuk Non-Tunai", 12, COLOR_MUTED, false);
 
-      // Preview Foto Bukti Bayar Uang Kas
       const ivPreviewKas = document.createElement("img");
       ivPreviewKas.className = "img-preview";
 
@@ -1991,8 +2594,8 @@
         }
       });
 
-      const btnKirimKas = createPrimaryButton("KIRIM PENGAJUAN UANG KAS (RP 20.000)", () => {
-        const isTunai = spMetode.selectedItemPosition === 1 || spMetode.selectedIndex === 1;
+      const btnKirimKas = createPrimaryButton(`KIRIM PENGAJUAN UANG KAS (${kasNomFmt})`, () => {
+        const isTunai = spMetode.selectedIndex === 1;
         const metodeLabel = isTunai ? "Tunai" : "Non-Tunai";
         if (!isTunai && !buktiKasB64) {
           toast("Pembayaran Non-Tunai wajib mengunggah foto bukti transfer!");
@@ -2005,7 +2608,7 @@
           userId: currentUserId,
           nama: currentUserName,
           bulan: spBulan.value,
-          nominal: 20000,
+          nominal: uangKasNominal,
           metodePembayaran: metodeLabel,
           base64Image: buktiKasB64
         }, (res) => {
@@ -2022,7 +2625,6 @@
       uploadCard.appendChild(btnKirimKas);
       rootContainer.appendChild(uploadCard);
 
-      // RIWAYAT & STATUS UANG KAS KHUSUS USER YANG SEDANG LOGIN
       const listCard = createCardLayout();
       listCard.appendChild(createLabel(`Riwayat & Status Uang Kas Saya (${currentUserName})`, 16, COLOR_YELLOW, true));
       listCard.appendChild(createLabel("Filter berdasarkan bulan untuk melihat status pembayaran akun kamu:", 12, COLOR_MUTED, false));
@@ -2084,7 +2686,7 @@
         } else {
           const isCurrentMonth = monthName.toLowerCase() === getCurrentIndonesianMonthName().toLowerCase();
           itemBox.appendChild(createLabel(
-            `• Bulan ${monthName} — Status: Belum Bayar (Rp 20.000)${isCurrentMonth ? " ⚠️" : ""}`,
+            `• Bulan ${monthName} — Status: Belum Bayar (${kasNomFmt})${isCurrentMonth ? " ⚠️" : ""}`,
             14,
             isCurrentMonth ? COLOR_RED : COLOR_MUTED,
             isCurrentMonth
@@ -2129,6 +2731,1120 @@
       listCard.appendChild(resultContainer);
       rootContainer.appendChild(listCard);
       renderKasByMonth(filterBulanOptions[0]);
+    }
+
+    // =========================================================================
+    // 4B (FITUR BARU): LAYAR MENU TAGIHAN IURAN EDITABLE UNTUK USER
+    // =========================================================================
+    function findIuranConfigById(idIuran) {
+      for (let i = 0; i < iuranMenusList.length; i++) {
+        if (optSmart(iuranMenusList[i], "ID_Iuran", "id_iuran") === idIuran) {
+          return iuranMenusList[i];
+        }
+      }
+      return null;
+    }
+
+    function showDynamicIuranScreen(iuranObj) {
+      setScreenState("DYNAMIC_IURAN");
+      activeIuranObj = iuranObj;
+      rootContainer.innerHTML = "";
+
+      const idIuran = optSmart(iuranObj, "ID_Iuran", "id_iuran");
+      const namaIuran = optSmart(iuranObj, "Nama_Iuran", "nama_iuran") || "Tagihan Iuran";
+      const nominal = Number(optSmart(iuranObj, "Nominal", "nominal")) || 0;
+      const tglMax = normalizeDateString(optSmart(iuranObj, "Tanggal_Maksimal", "tanggal_maksimal")) || optSmart(iuranObj, "Tanggal_Maksimal", "tanggal_maksimal") || "-";
+      const nomFmt = formatRupiah(nominal);
+
+      rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
+      rootContainer.appendChild(createLabel(namaIuran.toUpperCase(), 22, COLOR_YELLOW, true));
+
+      const infoTagihanCard = createCardLayout(COLOR_RED);
+      infoTagihanCard.appendChild(createLabel("TAGIHAN IURAN HMSI", 12, COLOR_YELLOW, true));
+      infoTagihanCard.appendChild(createLabel(`Nominal Wajib: ${nomFmt}`, 22, COLOR_YELLOW, true));
+      infoTagihanCard.appendChild(createLabel(`📅 Batas Maksimal Bayar: ${tglMax}`, 14, COLOR_TEXT, true));
+      rootContainer.appendChild(infoTagihanCard);
+
+      rootContainer.appendChild(createPaymentInfoDisplayCard());
+
+      let myPaymentObj = null;
+      for (let i = iuranPaymentsList.length - 1; i >= 0; i--) {
+        const p = iuranPaymentsList[i];
+        const pIuran = optSmart(p, "ID_Iuran", "id_iuran");
+        const pUid = optSmart(p, "ID_User", "id_user");
+        const pNama = optSmart(p, "Nama", "nama");
+        const isMine =
+          (currentUserId !== "" && pUid.toLowerCase() === currentUserId.toLowerCase()) ||
+          (currentUserName !== "" && pNama.toLowerCase() === currentUserName.toLowerCase());
+        if (pIuran === idIuran && isMine) {
+          myPaymentObj = p;
+          break;
+        }
+      }
+
+      const curStatus = myPaymentObj ? (optSmart(myPaymentObj, "Status", "status") || "Pending") : "Belum Bayar";
+      const isApproved = curStatus.toLowerCase().includes("approved");
+
+      const statusCard = createCardLayout();
+      statusCard.appendChild(createLabel(`Status Pembayaran Saya (${currentUserName})`, 16, COLOR_YELLOW, true));
+      const badgeColor = isApproved ? COLOR_GREEN : curStatus.toLowerCase().includes("pending") ? COLOR_YELLOW : COLOR_RED;
+      statusCard.appendChild(createLabel(`Status: ${curStatus}`, 15, badgeColor, true));
+
+      if (myPaymentObj) {
+        const cat = optSmart(myPaymentObj, "Catatan_Bendahara", "catatan_bendahara");
+        const ts = optSmart(myPaymentObj, "Timestamp_Update", "timestamp_update");
+        const url = optSmart(myPaymentObj, "URL_Bukti_Drive", "url_bukti_drive");
+        if (cat) statusCard.appendChild(createLabel(`Keterangan: ${cat}`, 13, COLOR_TEXT, false));
+        if (ts) statusCard.appendChild(createLabel(`Waktu Update: ${ts}`, 12, COLOR_MUTED, false));
+        if (url && url.startsWith("http")) {
+          statusCard.appendChild(createSecondaryButton("🔍 Lihat Bukti Bayar Saya", () => window.open(url, "_blank")));
+        }
+      }
+      rootContainer.appendChild(statusCard);
+
+      if (!isApproved) {
+        const formCard = createCardLayout();
+        formCard.appendChild(createLabel(`Form Pembayaran ${namaIuran} (${nomFmt})`, 16, COLOR_YELLOW, true));
+        formCard.appendChild(createLabel("Pilih Metode Pembayaran:", 13, COLOR_MUTED, false));
+        const spMetode = createSpinner(["Non-Tunai (Transfer / QRIS)", "Tunai (Cash ke Bendahara)"]);
+
+        let buktiB64 = "";
+        const tvStatusFoto = createLabel("Wajib upload foto bukti bayar untuk Non-Tunai", 12, COLOR_MUTED, false);
+        const ivPreview = document.createElement("img");
+        ivPreview.className = "img-preview";
+
+        const btnPilihBukti = createSecondaryButton("📷 Pilih Foto Bukti Transfer (Wajib)", () => {
+          pickFromGallery((b64, dataUrl) => {
+            buktiB64 = b64;
+            ivPreview.src = dataUrl;
+            ivPreview.style.display = "block";
+            tvStatusFoto.textContent = "✔ Foto Bukti Pembayaran Siap Dikirim";
+            tvStatusFoto.style.color = COLOR_GREEN;
+          });
+        });
+
+        spMetode.addEventListener("change", () => {
+          const isTunai = spMetode.selectedIndex === 1;
+          btnPilihBukti.textContent = isTunai
+            ? "📷 Upload Foto Bukti (Opsional untuk Tunai)"
+            : "📷 Pilih Foto Bukti Transfer (Wajib)";
+          if (!buktiB64) {
+            tvStatusFoto.textContent = isTunai
+              ? "Pembayaran Tunai tidak wajib foto, tetap menunggu ACC Bendahara."
+              : "Wajib upload foto bukti bayar untuk Non-Tunai";
+            tvStatusFoto.style.color = COLOR_MUTED;
+          }
+        });
+
+        const btnKirim = createPrimaryButton(`KIRIM PENGAJUAN PEMBAYARAN (${nomFmt})`, () => {
+          const isTunai = spMetode.selectedIndex === 1;
+          const metodeLabel = isTunai ? "Tunai" : "Non-Tunai";
+          if (!isTunai && !buktiB64) {
+            toast("Pembayaran Non-Tunai wajib mengunggah foto bukti transfer!");
+            return;
+          }
+          btnKirim.disabled = true;
+          btnKirim.textContent = "⏳ Mengirim...";
+          ApiService.post({
+            action: "submitBayarIuran",
+            idIuran: idIuran,
+            namaIuran: namaIuran,
+            userId: currentUserId,
+            nama: currentUserName,
+            nominal: nominal,
+            metodePembayaran: metodeLabel,
+            base64Image: buktiB64
+          }, (res) => {
+            toast(res.message || "Pengajuan pembayaran terkirim");
+            refreshAllDataAndShow(() => {
+              const updatedObj = findIuranConfigById(idIuran) || iuranObj;
+              showDynamicIuranScreen(updatedObj);
+            });
+          });
+        });
+
+        formCard.appendChild(spMetode);
+        formCard.appendChild(btnPilihBukti);
+        formCard.appendChild(ivPreview);
+        formCard.appendChild(tvStatusFoto);
+        formCard.appendChild(btnKirim);
+        rootContainer.appendChild(formCard);
+      }
+    }
+
+    // =========================================================================
+    // 4C (FITUR BARU): HUB CHAT & TELEPON (DAPAT DIAKSES SEMUA USER)
+    // =========================================================================
+    function showChatAndCallHubScreen(pushHistory = true) {
+      setScreenState("CHAT_CALL_HUB", pushHistory);
+      stopChatAutoRefresh();
+      isChatSelectMode = false;
+      selectedChatIds.clear();
+      rootContainer.innerHTML = "";
+
+      rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
+      rootContainer.appendChild(createLabel("CHAT & TELEPON HMSI", 22, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel("Pilih anggota untuk memulai chat (ceklis ✓/✓✓, kirim & download gambar/struk, hapus via checklist) atau panggilan telepon.", 13, COLOR_MUTED, false));
+
+      const contactsCard = createCardLayout();
+      contactsCard.appendChild(createLabel("👥 Pilih User Tujuan Chat / Telepon", 17, COLOR_YELLOW, true));
+      const etSearch = createInput("🔍 Cari nama, username, atau divisi...");
+      const listBox = document.createElement("div");
+
+      function renderContacts(query) {
+        listBox.innerHTML = "";
+        const q = String(query || "").trim().toLowerCase();
+        let count = 0;
+
+        usersList.forEach((u) => {
+          const uid = getUserIdSmart(u);
+          const uname = getUserNameSmart(u);
+          const uUsername = getUsernameSmart(u);
+          const uDiv = getUserDivisiSmart(u);
+          const uRole = getUserRoleSmart(u);
+
+          if (uid.toLowerCase() === currentUserId.toLowerCase() || uname.toLowerCase() === currentUserName.toLowerCase()) return;
+          if (q && !`${uname} ${uUsername} ${uDiv} ${uRole}`.toLowerCase().includes(q)) return;
+
+          count++;
+          const row = document.createElement("div");
+          row.className = "item-box";
+          row.appendChild(createLabel(`${uname} (@${uUsername})`, 15, COLOR_YELLOW, true));
+          row.appendChild(createLabel(`${uRole} • ${uDiv}`, 12, COLOR_MUTED, false));
+
+          const btnRow = document.createElement("div");
+          btnRow.className = "btn-row";
+          btnRow.appendChild(createPrimaryButton("💬 Chat", () => {
+            chatPeerId = uid;
+            chatPeerName = uname;
+            showChatRoomScreen();
+          }));
+          btnRow.appendChild(createSecondaryButton("📞 Telepon", () => {
+            startVoiceCallToUser(uid, uname);
+          }));
+
+          row.appendChild(btnRow);
+          listBox.appendChild(row);
+        });
+
+        if (count === 0) {
+          listBox.appendChild(createLabel("User tidak ditemukan.", 13, COLOR_MUTED, false));
+        }
+      }
+
+      etSearch.addEventListener("input", () => renderContacts(etSearch.value));
+      contactsCard.appendChild(etSearch);
+      contactsCard.appendChild(listBox);
+      rootContainer.appendChild(contactsCard);
+      renderContacts("");
+
+      const callLogCard = createCardLayout();
+      callLogCard.appendChild(createLabel(`📞 Riwayat Panggilan Saya (${currentUserName})`, 17, COLOR_YELLOW, true));
+      const callContainer = document.createElement("div");
+      callContainer.appendChild(createLabel("Memuat riwayat panggilan...", 13, COLOR_MUTED, false));
+      callLogCard.appendChild(callContainer);
+      rootContainer.appendChild(callLogCard);
+
+      ApiService.post({
+        action: "getChatAndCallData",
+        userId: currentUserId,
+        userName: currentUserName
+      }, (res) => {
+        if (currentScreenState !== "CHAT_CALL_HUB") return;
+        callContainer.innerHTML = "";
+        if (res.status === "success") {
+          callHistoryList = Array.isArray(res.callHistory) ? res.callHistory : [];
+          if (callHistoryList.length === 0) {
+            callContainer.appendChild(createLabel("Belum ada riwayat panggilan.", 13, COLOR_MUTED, false));
+          } else {
+            callHistoryList.forEach((cl) => {
+              const callerId = optSmart(cl, "Caller_ID", "caller_id");
+              const callerName = optSmart(cl, "Caller_Nama", "caller_nama");
+              const receiverId = optSmart(cl, "Receiver_ID", "receiver_id");
+              const receiverName = optSmart(cl, "Receiver_Nama", "receiver_nama");
+              const st = optSmart(cl, "Status", "status");
+              const ts = optSmart(cl, "Timestamp_Str", "timestamp_str");
+              const isOutgoing = callerId.toLowerCase() === currentUserId.toLowerCase() || callerName.toLowerCase() === currentUserName.toLowerCase();
+              const otherId = isOutgoing ? receiverId : callerId;
+              const otherName = isOutgoing ? receiverName : callerName;
+              const dirLabel = isOutgoing ? `📤 Keluar ke ${otherName}` : `📥 Masuk dari ${otherName}`;
+              const stColor = st.toLowerCase() === "accepted" ? COLOR_GREEN : st.toLowerCase() === "ringing" ? COLOR_YELLOW : COLOR_MUTED;
+
+              const logBox = document.createElement("div");
+              logBox.className = "item-box";
+              logBox.appendChild(createLabel(dirLabel, 14, COLOR_TEXT, true));
+              logBox.appendChild(createLabel(`Status: ${st} • ${ts}`, 12, stColor, false));
+              logBox.appendChild(createSecondaryButton(`📞 Telepon Ulang ${otherName}`, () => {
+                startVoiceCallToUser(otherId, otherName);
+              }));
+              callContainer.appendChild(logBox);
+            });
+          }
+        } else {
+          callContainer.appendChild(createLabel("Gagal memuat riwayat panggilan.", 13, COLOR_RED, false));
+        }
+      });
+    }
+
+    function startVoiceCallToUser(targetUserId, targetUserName) {
+      toast(`Menghubungi ${targetUserName}...`);
+      ApiService.post({
+        action: "initiateCall",
+        callerId: currentUserId,
+        callerName: currentUserName,
+        receiverId: targetUserId,
+        receiverName: targetUserName
+      }, (res) => {
+        if (res.status === "success") {
+          const callId = res.callId || "";
+          const roomUrl = res.roomUrl || "";
+          showCustomConfirmDialog(
+            `📞 Memanggil ${targetUserName}...`,
+            `Notifikasi panggilan telah dikirim ke HP/Web ${targetUserName}.\n\nKlik 'Masuk Ruang Suara' untuk langsung terhubung (tanpa login Google, otomatis pakai akun ${currentUserName}).`,
+            "🔊 Masuk Ruang Suara",
+            () => {
+              if (roomUrl.startsWith("http")) {
+                window.open(buildNoLoginMeetingUrl(roomUrl, true, false), "_blank");
+              }
+            },
+            "🔴 Akhiri Panggilan",
+            () => {
+              updateCallStatusRemote(callId, "ENDED");
+              toast("Panggilan diakhiri.");
+            }
+          );
+        } else {
+          toast(res.message || "Gagal memulai panggilan");
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4D (FITUR BARU): RUANG CHAT PER USER (CEKLIS ✓ / ✓✓, CHECKLIST HAPUS MAX 30 MNT, GAMBAR + DOWNLOAD)
+    // =========================================================================
+    function showChatRoomScreen() {
+      setScreenState("CHAT_ROOM");
+      stopChatAutoRefresh();
+      isChatSelectMode = false;
+      selectedChatIds.clear();
+      rootContainer.innerHTML = "";
+
+      let lastServerNowMs = Date.now();
+
+      const topRow = document.createElement("div");
+      topRow.className = "btn-row";
+
+      const btnBack = createSecondaryButton("← Kembali", () => {
+        stopChatAutoRefresh();
+        isChatSelectMode = false;
+        selectedChatIds.clear();
+        showChatAndCallHubScreen();
+      });
+
+      const btnToggleSelect = createSecondaryButton("☑️ Pilih", () => {
+        isChatSelectMode = !isChatSelectMode;
+        if (!isChatSelectMode) selectedChatIds.clear();
+        updateSelectActionBar();
+        renderMessages(chatMessagesList, lastServerNowMs, false);
+      });
+
+      const btnCallPeer = createPrimaryButton("📞 Telepon", () => {
+        startVoiceCallToUser(chatPeerId, chatPeerName);
+      });
+
+      topRow.appendChild(btnBack);
+      topRow.appendChild(btnToggleSelect);
+      topRow.appendChild(btnCallPeer);
+      rootContainer.appendChild(topRow);
+
+      rootContainer.appendChild(createLabel(`💬 Chat dengan ${chatPeerName}`, 20, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel("✓ Terkirim • ✓✓ Dibaca • Klik '☑️ Pilih' untuk hapus pesan via checklist (max 30 menit).", 12, COLOR_MUTED, false));
+
+      // Action Bar Mode Checklist Hapus
+      const selectActionBar = document.createElement("div");
+      selectActionBar.className = "btn-row";
+      selectActionBar.style.display = "none";
+
+      const btnDeleteSelected = createPrimaryButton("🗑️ Hapus Terpilih (0)", () => {
+        if (selectedChatIds.size === 0) {
+          toast("Centang minimal 1 pesan yang ingin dihapus.");
+          return;
+        }
+        const countToDel = selectedChatIds.size;
+        showCustomConfirmDialog(
+          `Hapus ${countToDel} Pesan Terpilih?`,
+          'Pesan yang dihapus tetap tertulis sebagai "Pesan terhapus" di riwayat chat (batas maksimal 30 menit setelah kirim).',
+          "Ya, Hapus",
+          () => {
+            ApiService.post({
+              action: "deleteChatMessage",
+              chatIds: Array.from(selectedChatIds),
+              requesterId: currentUserId,
+              requesterName: currentUserName
+            }, (res) => {
+              toast(res.message || "Pesan dihapus");
+              isChatSelectMode = false;
+              selectedChatIds.clear();
+              updateSelectActionBar();
+              loadChatRoomMessages(false);
+            });
+          }
+        );
+      });
+
+      const btnCancelSelect = createSecondaryButton("Batal", () => {
+        isChatSelectMode = false;
+        selectedChatIds.clear();
+        updateSelectActionBar();
+        renderMessages(chatMessagesList, lastServerNowMs, false);
+      });
+
+      selectActionBar.appendChild(btnDeleteSelected);
+      selectActionBar.appendChild(btnCancelSelect);
+      rootContainer.appendChild(selectActionBar);
+
+      function updateSelectActionBar() {
+        if (isChatSelectMode) {
+          btnToggleSelect.textContent = "✖ Batal";
+          selectActionBar.style.display = "flex";
+          btnDeleteSelected.textContent = `🗑️ Hapus Terpilih (${selectedChatIds.size})`;
+          btnDeleteSelected.disabled = selectedChatIds.size === 0;
+        } else {
+          btnToggleSelect.textContent = "☑️ Pilih";
+          selectActionBar.style.display = "none";
+        }
+      }
+
+      const msgScroll = document.createElement("div");
+      msgScroll.className = "chat-messages-scroll";
+      rootContainer.appendChild(msgScroll);
+
+      function renderMessages(messages, serverNowMs, scrollToBottom) {
+        msgScroll.innerHTML = "";
+        if (!messages || messages.length === 0) {
+          msgScroll.appendChild(createLabel(`Belum ada percakapan dengan ${chatPeerName}. Mulai kirim pesan atau struk di bawah!`, 13, COLOR_MUTED, false));
+          return;
+        }
+
+        const nowRef = serverNowMs > 0 ? serverNowMs : Date.now();
+        const maxDeleteWindowMs = 30 * 60 * 1000;
+
+        messages.forEach((m) => {
+          const chatId = optSmart(m, "ID_Chat", "id_chat");
+          const sId = optSmart(m, "Sender_ID", "sender_id");
+          const sName = optSmart(m, "Sender_Nama", "sender_nama");
+          const textMsg = optSmart(m, "Message_Text", "message_text");
+          const imgUrl = optSmart(m, "Image_URL", "image_url");
+          const imgDlUrl = optSmart(m, "Image_Download_URL", "image_download_url");
+          const tsMs = Number(optSmart(m, "Timestamp_Ms", "timestamp_ms")) || 0;
+          const tsStr = optSmart(m, "Timestamp_Str", "timestamp_str");
+          const isDeleted = optSmart(m, "Is_Deleted", "is_deleted").toUpperCase() === "TRUE";
+          const isRead = optSmart(m, "Is_Read", "is_read").toUpperCase() === "TRUE";
+
+          const isMine = sId.toLowerCase() === currentUserId.toLowerCase() || sName.toLowerCase() === currentUserName.toLowerCase();
+          const elapsedMs = nowRef - tsMs;
+          const canDelete = isMine && !isDeleted && tsMs > 0 && elapsedMs >= 0 && elapsedMs <= maxDeleteWindowMs;
+          const isCheckedNow = selectedChatIds.has(chatId);
+
+          const bubble = document.createElement("div");
+          bubble.className = `chat-bubble ${isMine ? "mine" : "peer"} ${isCheckedNow ? "selected" : ""}`;
+
+          const headerRow = document.createElement("div");
+          headerRow.className = "chat-bubble-header";
+
+          if (isChatSelectMode && canDelete) {
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = isCheckedNow;
+            cb.style.width = "18px";
+            cb.style.height = "18px";
+            cb.style.accentColor = COLOR_YELLOW;
+            cb.style.cursor = "pointer";
+            cb.addEventListener("change", () => {
+              if (cb.checked) selectedChatIds.add(chatId);
+              else selectedChatIds.delete(chatId);
+              updateSelectActionBar();
+              bubble.classList.toggle("selected", cb.checked);
+            });
+            headerRow.appendChild(cb);
+          }
+
+          headerRow.appendChild(createLabel(`${isMine ? "Kamu (" + sName + ")" : sName} • ${tsStr}`, 11, COLOR_YELLOW, true));
+          bubble.appendChild(headerRow);
+
+          if (isDeleted) {
+            const tvDel = createLabel("🚫 Pesan terhapus", 14, COLOR_MUTED, false);
+            tvDel.style.fontStyle = "italic";
+            bubble.appendChild(tvDel);
+          } else {
+            if (textMsg) {
+              bubble.appendChild(createLabel(textMsg, 14, COLOR_TEXT, false));
+            }
+            if (imgUrl && imgUrl.startsWith("http")) {
+              bubble.appendChild(createLabel("🖼️ Lampiran Gambar / Struk", 12, COLOR_GREEN, true));
+              const imgBtnRow = document.createElement("div");
+              imgBtnRow.className = "btn-row";
+              imgBtnRow.appendChild(createSecondaryButton("🔍 Lihat", () => {
+                window.open(imgUrl, "_blank");
+              }));
+              const dlTarget = (imgDlUrl && imgDlUrl.startsWith("http")) ? imgDlUrl : imgUrl;
+              imgBtnRow.appendChild(createSecondaryButton("⬇️ Download", () => {
+                downloadImageToDevice(dlTarget, `HMSI_Chat_${chatId}.jpg`);
+              }));
+              bubble.appendChild(imgBtnRow);
+            }
+
+            if (isMine) {
+              const footerRow = document.createElement("div");
+              footerRow.className = "chat-bubble-footer";
+              if (isChatSelectMode && canDelete) {
+                const remainMin = Math.max(1, Math.floor((maxDeleteWindowMs - elapsedMs) / 60000));
+                const remSpan = document.createElement("span");
+                remSpan.style.color = COLOR_MUTED;
+                remSpan.textContent = `Bisa dihapus (~${remainMin} mnt) • `;
+                footerRow.appendChild(remSpan);
+              }
+              const tickSpan = document.createElement("span");
+              tickSpan.textContent = isRead ? "✓✓ Dibaca" : "✓ Terkirim";
+              tickSpan.style.color = isRead ? COLOR_BLUE_READ : COLOR_MUTED;
+              tickSpan.style.fontWeight = isRead ? "700" : "500";
+              footerRow.appendChild(tickSpan);
+              bubble.appendChild(footerRow);
+            }
+          }
+
+          msgScroll.appendChild(bubble);
+        });
+
+        if (scrollToBottom) {
+          msgScroll.scrollTop = msgScroll.scrollHeight;
+        }
+      }
+
+      function loadChatRoomMessages(scrollToBottom = true) {
+        ApiService.post({
+          action: "getChatAndCallData",
+          userId: currentUserId,
+          userName: currentUserName,
+          peerId: chatPeerId,
+          peerName: chatPeerName,
+          markAsRead: true
+        }, (res) => {
+          if (currentScreenState !== "CHAT_ROOM") return;
+          if (res.status === "success") {
+            const newMsgs = Array.isArray(res.messages) ? res.messages : [];
+            lastServerNowMs = Number(res.serverNowMs || Date.now());
+            if (isChatSelectMode && msgScroll.childElementCount > 0) return;
+            if (JSON.stringify(newMsgs) !== JSON.stringify(chatMessagesList) || msgScroll.childElementCount === 0) {
+              chatMessagesList = newMsgs;
+              renderMessages(chatMessagesList, lastServerNowMs, scrollToBottom);
+            }
+          }
+        });
+      }
+
+      // Composer Card
+      let pendingChatImgB64 = "";
+      const composerCard = createCardLayout();
+      composerCard.style.padding = "14px";
+      composerCard.style.marginTop = "6px";
+
+      const ivAttachPreview = document.createElement("img");
+      ivAttachPreview.className = "img-preview";
+      ivAttachPreview.style.maxHeight = "200px";
+
+      const tvAttachStatus = createLabel("", 12, COLOR_GREEN, true);
+      tvAttachStatus.style.display = "none";
+
+      const etMsg = createInput(`Tulis pesan untuk ${chatPeerName}...`);
+
+      const actionRow = document.createElement("div");
+      actionRow.className = "btn-row";
+
+      const btnAttach = createSecondaryButton("📷 Gambar", () => {
+        const opts = [
+          createSecondaryButton("📸 Ambil Foto (Kamera)", () => {
+            document.getElementById("customDialogModal").classList.remove("active");
+            openLiveCameraModal(false, (dataUrl, b64) => {
+              pendingChatImgB64 = b64;
+              ivAttachPreview.src = dataUrl;
+              ivAttachPreview.style.display = "block";
+              tvAttachStatus.textContent = "✔ Gambar siap dikirim";
+              tvAttachStatus.style.display = "block";
+            });
+          }),
+          createSecondaryButton("🖼️ Pilih dari Galeri / Komputer", () => {
+            document.getElementById("customDialogModal").classList.remove("active");
+            pickFromGallery((b64, dataUrl) => {
+              pendingChatImgB64 = b64;
+              ivAttachPreview.src = dataUrl;
+              ivAttachPreview.style.display = "block";
+              tvAttachStatus.textContent = "✔ Gambar siap dikirim";
+              tvAttachStatus.style.display = "block";
+            });
+          }),
+          createSecondaryButton("❌ Hapus Lampiran", () => {
+            document.getElementById("customDialogModal").classList.remove("active");
+            pendingChatImgB64 = "";
+            ivAttachPreview.style.display = "none";
+            tvAttachStatus.style.display = "none";
+          })
+        ];
+        showCustomFormDialog("Lampirkan Gambar / Struk", opts, "", null, true);
+      });
+
+      const sendNow = () => {
+        const txt = etMsg.value.trim();
+        if (!txt && !pendingChatImgB64) {
+          toast("Tulis pesan atau lampirkan gambar terlebih dahulu!");
+          return;
+        }
+        btnSend.disabled = true;
+        btnSend.textContent = "⏳...";
+        ApiService.post({
+          action: "sendChatMessage",
+          senderId: currentUserId,
+          senderName: currentUserName,
+          receiverId: chatPeerId,
+          receiverName: chatPeerName,
+          messageText: txt,
+          base64Image: pendingChatImgB64,
+          mimeType: "image/jpeg",
+          fileExtension: "jpg"
+        }, (res) => {
+          btnSend.disabled = false;
+          btnSend.textContent = "📤 Kirim";
+          if (res.status === "success") {
+            etMsg.value = "";
+            pendingChatImgB64 = "";
+            ivAttachPreview.style.display = "none";
+            tvAttachStatus.style.display = "none";
+            loadChatRoomMessages(true);
+          } else {
+            toast(res.message || "Gagal mengirim pesan");
+          }
+        });
+      };
+
+      const btnSend = createPrimaryButton("📤 Kirim", sendNow);
+      etMsg.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendNow();
+      });
+
+      actionRow.appendChild(btnAttach);
+      actionRow.appendChild(btnSend);
+
+      composerCard.appendChild(ivAttachPreview);
+      composerCard.appendChild(tvAttachStatus);
+      composerCard.appendChild(etMsg);
+      composerCard.appendChild(actionRow);
+      rootContainer.appendChild(composerCard);
+
+      chatMessagesList = [];
+      msgScroll.appendChild(createLabel("Memuat riwayat percakapan...", 13, COLOR_MUTED, false));
+      loadChatRoomMessages(true);
+
+      chatRefreshTimer = setInterval(() => {
+        if (currentScreenState !== "CHAT_ROOM") {
+          stopChatAutoRefresh();
+          return;
+        }
+        loadChatRoomMessages(false);
+      }, 5000);
+    }
+
+    function downloadImageToDevice(downloadUrl, fileName) {
+      toast(`⬇️ Mengunduh gambar (${fileName})...`);
+      const a = document.createElement("a");
+      a.href = downloadUrl;
+      a.download = fileName;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // =========================================================================
+    // 4E (FITUR BARU): MEETING SETTING (KHUSUS SUPER ADMIN, KETUA, WAKAHIM)
+    // =========================================================================
+    function showMeetingSettingScreen() {
+      if (!isFullAccessRole()) {
+        toast("Akses ditolak: Hanya Super Admin, Ketua Organisasi, dan Wakahim yang dapat mengakses Meeting Setting.");
+        showDashboardScreen();
+        return;
+      }
+      setScreenState("MEETING_SETTING");
+      rootContainer.innerHTML = "";
+
+      rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
+      rootContainer.appendChild(createLabel("MEETING SETTING (HOST HMSI)", 22, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel("Buat & kelola ruangan meeting tanpa login Google — peserta otomatis masuk memakai akun Aplikasi HMSI.", 13, COLOR_MUTED, false));
+
+      let selectedDateStr = getTodayFormatted();
+      const nowTimeDef = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(/\./g, ":") + " WIB";
+
+      const createCard = createCardLayout();
+      createCard.appendChild(createLabel("➕ Buat Ruangan Meeting Baru", 17, COLOR_YELLOW, true));
+      const etJudul = createInput("Judul Meeting (contoh: Rapat Pleno HMSI)");
+      const etDesk = createInput("Agenda / Deskripsi Singkat");
+      const tvDate = createLabel(`Tanggal Meeting: ${selectedDateStr}`, 14, COLOR_TEXT, true);
+
+      const dateInput = document.createElement("input");
+      dateInput.type = "date";
+      dateInput.className = "input-field";
+      dateInput.value = selectedDateStr;
+      dateInput.addEventListener("change", () => {
+        if (dateInput.value) {
+          selectedDateStr = dateInput.value;
+          tvDate.textContent = `Tanggal Meeting: ${selectedDateStr}`;
+        }
+      });
+
+      const etJam = createInput("Jam Meeting (contoh: 19:30 WIB)");
+      etJam.value = nowTimeDef;
+
+      const spServer = createSpinner(meetingServerOptions.map((s) => s[0]));
+      const spStatus = createSpinner(["AKTIF (Langsung Dibuka di Menu Meeting)", "SELESAI (Arsip / Disembunyikan)"]);
+
+      const btnBuatRoom = createPrimaryButton("🎬 BUAT RUANGAN MEETING", () => {
+        const judul = etJudul.value.trim();
+        if (!judul) {
+          toast("Judul ruangan meeting wajib diisi!");
+          return;
+        }
+        const desk = etDesk.value.trim() || "-";
+        const jam = etJam.value.trim() || "Sekarang";
+        const stCode = spStatus.selectedIndex === 0 ? "AKTIF" : "SELESAI";
+        const selectedServerBase = meetingServerOptions[spServer.selectedIndex][1];
+
+        btnBuatRoom.disabled = true;
+        btnBuatRoom.textContent = "⏳ Membuat Ruangan...";
+        ApiService.post({
+          action: "manageMeeting",
+          subAction: "ADD",
+          judulMeeting: judul,
+          deskripsi: desk,
+          tanggalWaktu: `${selectedDateStr} ${jam}`,
+          statusAktif: stCode,
+          serverBaseUrl: selectedServerBase,
+          createdBy: `${currentUserName} (${currentUserRole})`
+        }, (res) => {
+          toast(res.message || "Ruangan Meeting dibuat");
+          refreshAllDataAndShow(() => showMeetingSettingScreen());
+        });
+      });
+
+      createCard.appendChild(etJudul);
+      createCard.appendChild(etDesk);
+      createCard.appendChild(tvDate);
+      createCard.appendChild(dateInput);
+      createCard.appendChild(etJam);
+      createCard.appendChild(createLabel("Pilih Server Meeting (Tanpa Login Google):", 12, COLOR_MUTED, false));
+      createCard.appendChild(spServer);
+      createCard.appendChild(createLabel("Status Ruangan:", 12, COLOR_MUTED, false));
+      createCard.appendChild(spStatus);
+      createCard.appendChild(btnBuatRoom);
+      rootContainer.appendChild(createCard);
+
+      const listCard = createCardLayout();
+      listCard.appendChild(createLabel(`📋 Daftar Ruangan Meeting (${meetingsList.length} Ruangan)`, 17, COLOR_YELLOW, true));
+
+      if (meetingsList.length === 0) {
+        listCard.appendChild(createLabel("Belum ada ruangan meeting yang dibuat.", 13, COLOR_MUTED, false));
+      } else {
+        for (let i = meetingsList.length - 1; i >= 0; i--) {
+          const m = meetingsList[i];
+          const idMtg = optSmart(m, "ID_Meeting", "id_meeting");
+          const judul = optSmart(m, "Judul_Meeting", "judul_meeting");
+          const desk = optSmart(m, "Deskripsi", "deskripsi");
+          const tglWkt = optSmart(m, "Tanggal_Waktu", "tanggal_waktu");
+          const stAktif = optSmart(m, "Status_Aktif", "status_aktif") || "AKTIF";
+          const by = optSmart(m, "Created_By", "created_by");
+          const isAktif = stAktif.toLowerCase() === "aktif";
+          const itemCopy = Object.assign({}, m);
+
+          const box = document.createElement("div");
+          box.className = "item-box";
+          box.appendChild(createLabel(`📹 ${judul}`, 16, COLOR_YELLOW, true));
+          box.appendChild(createLabel(`Jadwal: ${tglWkt} | Host: ${by}`, 12, COLOR_TEXT, false));
+          if (desk && desk !== "-") {
+            box.appendChild(createLabel(`Agenda: ${desk}`, 12, COLOR_MUTED, false));
+          }
+          box.appendChild(createLabel(
+            `Status: ${isAktif ? "🟢 AKTIF (Tampil di Semua User)" : "⛔ SELESAI (Tutup)"}`,
+            13,
+            isAktif ? COLOR_GREEN : COLOR_RED,
+            true
+          ));
+
+          const row1 = document.createElement("div");
+          row1.className = "btn-row";
+          row1.appendChild(createPrimaryButton("📹 Masuk Room", () => showMeetingRoomScreen(itemCopy)));
+          row1.appendChild(createSecondaryButton(isAktif ? "🔒 Tutup Room" : "🔓 Aktifkan", () => {
+            ApiService.post({
+              action: "manageMeeting",
+              subAction: "TOGGLE",
+              idMeeting: idMtg
+            }, (res) => {
+              toast(res.message || "Status diperbarui");
+              refreshAllDataAndShow(() => showMeetingSettingScreen());
+            });
+          }));
+
+          const row2 = document.createElement("div");
+          row2.className = "btn-row";
+          row2.appendChild(createSecondaryButton("✏️ Edit", () => {
+            showEditMeetingDialog(idMtg, judul, desk, tglWkt, isAktif);
+          }));
+          row2.appendChild(createSecondaryButton("🗑️ Hapus", () => {
+            showCustomConfirmDialog(
+              "Hapus Ruangan Meeting?",
+              `Hapus ruangan "${judul}" secara permanen?`,
+              "Ya, Hapus",
+              () => {
+                ApiService.post({
+                  action: "manageMeeting",
+                  subAction: "DELETE",
+                  idMeeting: idMtg
+                }, (res) => {
+                  toast(res.message || "Ruangan Meeting dihapus");
+                  refreshAllDataAndShow(() => showMeetingSettingScreen());
+                });
+              }
+            );
+          }));
+
+          box.appendChild(row1);
+          box.appendChild(row2);
+          listCard.appendChild(box);
+        }
+      }
+      rootContainer.appendChild(listCard);
+    }
+
+    function showEditMeetingDialog(idMeeting, curJudul, curDesk, curTglWaktu, curAktif) {
+      const etJudul = createInput("Judul Meeting");
+      etJudul.value = curJudul;
+      const etDesk = createInput("Agenda / Deskripsi");
+      etDesk.value = curDesk;
+      const etTgl = createInput("Tanggal & Jam");
+      etTgl.value = curTglWaktu;
+      const spSt = createSpinner(["AKTIF", "SELESAI"]);
+      spSt.selectedIndex = curAktif ? 0 : 1;
+
+      showCustomFormDialog(
+        "Edit Ruangan Meeting",
+        [
+          createLabel("Judul Meeting:", 12, COLOR_MUTED, false), etJudul,
+          createLabel("Agenda / Deskripsi:", 12, COLOR_MUTED, false), etDesk,
+          createLabel("Tanggal & Jam:", 12, COLOR_MUTED, false), etTgl,
+          createLabel("Status:", 12, COLOR_MUTED, false), spSt
+        ],
+        "Simpan",
+        () => {
+          ApiService.post({
+            action: "manageMeeting",
+            subAction: "EDIT",
+            idMeeting: idMeeting,
+            judulMeeting: etJudul.value.trim(),
+            deskripsi: etDesk.value.trim(),
+            tanggalWaktu: etTgl.value.trim(),
+            statusAktif: spSt.value
+          }, (res) => {
+            toast(res.message || "Ruangan Meeting diperbarui");
+            refreshAllDataAndShow(() => showMeetingSettingScreen());
+          });
+        }
+      );
+    }
+
+    // =========================================================================
+    // 4F (FITUR BARU): MENU MEETING (DAPAT DIAKSES OLEH SEMUA USER)
+    // =========================================================================
+    function showMeetingListScreen(pushHistory = true) {
+      setScreenState("MEETING_LIST", pushHistory);
+      rootContainer.innerHTML = "";
+
+      rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
+      rootContainer.appendChild(createLabel("MEETING HMSI", 22, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel(`Masuk langsung pakai akun ${currentUserName} (tanpa login Google). Mendukung kamera depan/belakang, suara, Share Screen, serta Screen Record (+suara).`, 13, COLOR_MUTED, false));
+
+      if (lastWebRecordUrl && !isWebRecording) {
+        const recCard = createCardLayout();
+        recCard.appendChild(createLabel("🎬 Rekaman Meeting Terakhir Tersimpan", 15, COLOR_GREEN, true));
+        recCard.appendChild(createLabel(`File: ${lastWebRecordFileName}`, 12, COLOR_TEXT, false));
+        recCard.appendChild(createPrimaryButton("▶️ PUTAR / DOWNLOAD HASIL RECORD", () => {
+          openLastWebRecording();
+        }));
+        rootContainer.appendChild(recCard);
+      }
+
+      const activeRoomsCard = createCardLayout();
+      activeRoomsCard.appendChild(createLabel("🟢 Ruangan Meeting Aktif", 17, COLOR_YELLOW, true));
+
+      let activeCount = 0;
+      for (let i = meetingsList.length - 1; i >= 0; i--) {
+        const m = meetingsList[i];
+        const stAktif = optSmart(m, "Status_Aktif", "status_aktif") || "AKTIF";
+        if (stAktif.toLowerCase() !== "aktif") continue;
+        activeCount++;
+
+        const judul = optSmart(m, "Judul_Meeting", "judul_meeting");
+        const desk = optSmart(m, "Deskripsi", "deskripsi");
+        const tglWkt = optSmart(m, "Tanggal_Waktu", "tanggal_waktu");
+        const by = optSmart(m, "Created_By", "created_by");
+        const itemCopy = Object.assign({}, m);
+
+        const roomBox = document.createElement("div");
+        roomBox.className = "item-box";
+        roomBox.appendChild(createLabel(`📹 ${judul}`, 16, COLOR_YELLOW, true));
+        roomBox.appendChild(createLabel(`📅 ${tglWkt} | Host: ${by}`, 12, COLOR_TEXT, false));
+        if (desk && desk !== "-") {
+          roomBox.appendChild(createLabel(`Agenda: ${desk}`, 12, COLOR_MUTED, false));
+        }
+        roomBox.appendChild(createPrimaryButton("🚀 GABUNG MEETING SEKARANG", () => {
+          showMeetingRoomScreen(itemCopy);
+        }));
+        activeRoomsCard.appendChild(roomBox);
+      }
+
+      if (activeCount === 0) {
+        activeRoomsCard.appendChild(createLabel("Belum ada ruangan meeting aktif saat ini. Hubungi Ketua, Wakahim, atau Super Admin untuk membuka ruangan.", 13, COLOR_MUTED, false));
+      }
+      rootContainer.appendChild(activeRoomsCard);
+
+      rootContainer.appendChild(createSecondaryButton("🔄 Refresh Daftar Ruangan Meeting", () => {
+        toast("Memuat daftar ruangan meeting...");
+        refreshAllDataAndShow(() => showMeetingListScreen(false));
+      }));
+    }
+
+    // =========================================================================
+    // 4G (FITUR BARU): RUANG MEETING LIVE (SHARE SCREEN + KAMERA DEPAN/BELAKANG + SCREEN RECORD + SUARA)
+    // =========================================================================
+    function showMeetingRoomScreen(meetingObj) {
+      setScreenState("MEETING_ROOM");
+      activeMeetingObj = meetingObj;
+      rootContainer.innerHTML = "";
+
+      const judul = optSmart(meetingObj, "Judul_Meeting", "judul_meeting") || "Meeting HMSI";
+      const rawRoomUrl = optSmart(meetingObj, "Room_URL", "room_url");
+
+      const topBar = document.createElement("div");
+      topBar.className = "btn-row";
+
+      topBar.appendChild(createSecondaryButton("← Keluar", () => {
+        showMeetingListScreen();
+      }));
+
+      const btnSwitchCamera = createSecondaryButton(useBackCameraInMeeting ? "🔄 Cam: Belakang" : "🔄 Cam: Depan", () => {
+        useBackCameraInMeeting = !useBackCameraInMeeting;
+        btnSwitchCamera.textContent = useBackCameraInMeeting ? "🔄 Cam: Belakang" : "🔄 Cam: Depan";
+        toast(useBackCameraInMeeting ? "Mengganti ke Kamera Belakang..." : "Mengganti ke Kamera Depan...");
+        if (iframeEl && rawRoomUrl.startsWith("http")) {
+          iframeEl.src = buildNoLoginMeetingUrl(rawRoomUrl, false, useBackCameraInMeeting);
+        }
+      });
+      topBar.appendChild(btnSwitchCamera);
+
+      topBar.appendChild(createSecondaryButton("🖥️ Info Share Screen", () => {
+        toast("Klik ikon layar (Share Screen) langsung pada toolbar bawah di dalam ruang meeting!");
+      }));
+
+      rootContainer.appendChild(topBar);
+      rootContainer.appendChild(createLabel(`📹 ${judul} • Akun: ${currentUserName}`, 16, COLOR_YELLOW, true));
+
+      // Bar Kontrol Screen Record (+Suara): Mulai Record, Stop Record, dan Tombol Hasil Record
+      const tvRecordStatus = createLabel("", 12, COLOR_MUTED, true);
+      const recordRow = document.createElement("div");
+      recordRow.className = "btn-row";
+
+      const btnStartRecord = createPrimaryButton("🔴 Mulai Record", () => {
+        startWebScreenRecord(judul);
+      });
+
+      const btnStopRecord = createPrimaryButton("⏹️ Stop Record", () => {
+        stopWebScreenRecord();
+      });
+      btnStopRecord.style.backgroundColor = "#B91C1C";
+
+      const btnPlayRecord = createSecondaryButton("🎬 Hasil Record", () => {
+        openLastWebRecording();
+      });
+      btnPlayRecord.style.backgroundColor = COLOR_GREEN;
+      btnPlayRecord.style.color = COLOR_TEXT;
+      btnPlayRecord.style.fontWeight = "700";
+
+      function syncRecordButtonsUi() {
+        btnStartRecord.style.display = isWebRecording ? "none" : "block";
+        btnStopRecord.style.display = isWebRecording ? "block" : "none";
+        btnPlayRecord.style.display = (!isWebRecording && lastWebRecordUrl) ? "block" : "none";
+
+        if (isWebRecording) {
+          tvRecordStatus.textContent = "🔴 SEDANG MEREKAM LAYAR & SUARA... Klik 'Stop Record' jika sudah selesai.";
+          tvRecordStatus.style.color = COLOR_RED;
+        } else if (lastWebRecordUrl) {
+          tvRecordStatus.textContent = `✔ Rekaman tersimpan: ${lastWebRecordFileName}`;
+          tvRecordStatus.style.color = COLOR_GREEN;
+        } else {
+          tvRecordStatus.textContent = "Klik 'Mulai Record' untuk merekam layar meeting beserta suara (Share Screen tersedia di toolbar bawah).";
+          tvRecordStatus.style.color = COLOR_MUTED;
+        }
+      }
+
+      recordRow.appendChild(btnStartRecord);
+      recordRow.appendChild(btnStopRecord);
+      recordRow.appendChild(btnPlayRecord);
+      rootContainer.appendChild(tvRecordStatus);
+      rootContainer.appendChild(recordRow);
+      syncRecordButtonsUi();
+
+      onWebRecordStateChanged = () => {
+        if (currentScreenState === "MEETING_ROOM") {
+          syncRecordButtonsUi();
+        }
+      };
+
+      const iframeEl = document.createElement("iframe");
+      iframeEl.className = "meeting-iframe";
+      iframeEl.allow = "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *; speaker-selection *";
+      iframeEl.allowFullscreen = true;
+      if (rawRoomUrl.startsWith("http")) {
+        iframeEl.src = buildNoLoginMeetingUrl(rawRoomUrl, false, useBackCameraInMeeting);
+      } else {
+        toast("URL ruangan meeting tidak valid.");
+      }
+      rootContainer.appendChild(iframeEl);
+    }
+
+    async function startWebScreenRecord(meetingTitle) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        toast("Browser ini tidak mendukung Screen Record. Gunakan Chrome / Edge di PC atau APK Android.");
+        return;
+      }
+      try {
+        // Tangkap layar + audio tab/sistem
+        webRecDisplayStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 24 },
+          audio: true
+        });
+
+        // Gabungkan dengan audio mikrofon agar suara peserta & suara kita ikut terekam jelas
+        let finalStream = webRecDisplayStream;
+        try {
+          webRecMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          webRecAudioCtx = new AudioCtx();
+          const dest = webRecAudioCtx.createMediaStreamDestination();
+
+          if (webRecDisplayStream.getAudioTracks().length > 0) {
+            const sysSrc = webRecAudioCtx.createMediaStreamSource(new MediaStream(webRecDisplayStream.getAudioTracks()));
+            sysSrc.connect(dest);
+          }
+          if (webRecMicStream.getAudioTracks().length > 0) {
+            const micSrc = webRecAudioCtx.createMediaStreamSource(webRecMicStream);
+            micSrc.connect(dest);
+          }
+
+          finalStream = new MediaStream([
+            ...webRecDisplayStream.getVideoTracks(),
+            ...dest.stream.getAudioTracks()
+          ]);
+        } catch (micErr) {
+          // Jika mikrofon ditolak, tetap lanjut rekam layar + audio sistem
+        }
+
+        webRecChunks = [];
+        const cleanTitle = String(meetingTitle || "Meeting_HMSI").replace(/[^a-zA-Z0-9_]/g, "_").substring(0, 24);
+        const ts = new Date().toISOString().replace(/[-:T]/g, "").substring(0, 14);
+        const preferredMime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+          ? "video/webm;codecs=vp9,opus"
+          : MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
+          ? "video/webm;codecs=vp8,opus"
+          : "video/webm";
+
+        lastWebRecordFileName = `HMSI_${cleanTitle}_${ts}.webm`;
+        webRecMediaRecorder = new MediaRecorder(finalStream, { mimeType: preferredMime });
+
+        webRecMediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) webRecChunks.push(ev.data);
+        };
+
+        webRecMediaRecorder.onstop = () => {
+          const blob = new Blob(webRecChunks, { type: preferredMime });
+          if (lastWebRecordUrl) {
+            try { URL.revokeObjectURL(lastWebRecordUrl); } catch (e) {}
+          }
+          lastWebRecordUrl = URL.createObjectURL(blob);
+          isWebRecording = false;
+          cleanupWebRecordStreams();
+          toast(`✔ Rekaman selesai! Klik tombol '🎬 Hasil Record' untuk memutar atau download.`);
+          if (onWebRecordStateChanged) onWebRecordStateChanged();
+        };
+
+        webRecDisplayStream.getVideoTracks()[0].onended = () => {
+          if (isWebRecording) stopWebScreenRecord();
+        };
+
+        webRecMediaRecorder.start(500);
+        isWebRecording = true;
+        toast("🔴 Screen Record + Suara dimulai!");
+        if (onWebRecordStateChanged) onWebRecordStateChanged();
+      } catch (err) {
+        cleanupWebRecordStreams();
+        isWebRecording = false;
+        toast("Screen Record dibatalkan atau gagal: " + (err.message || ""));
+        if (onWebRecordStateChanged) onWebRecordStateChanged();
+      }
+    }
+
+    function stopWebScreenRecord() {
+      if (webRecMediaRecorder && webRecMediaRecorder.state !== "inactive") {
+        webRecMediaRecorder.stop();
+      } else {
+        isWebRecording = false;
+        cleanupWebRecordStreams();
+        if (onWebRecordStateChanged) onWebRecordStateChanged();
+      }
+    }
+
+    function cleanupWebRecordStreams() {
+      if (webRecDisplayStream) {
+        webRecDisplayStream.getTracks().forEach((t) => t.stop());
+        webRecDisplayStream = null;
+      }
+      if (webRecMicStream) {
+        webRecMicStream.getTracks().forEach((t) => t.stop());
+        webRecMicStream = null;
+      }
+      if (webRecAudioCtx) {
+        try { webRecAudioCtx.close(); } catch (e) {}
+        webRecAudioCtx = null;
+      }
+    }
+
+    function openLastWebRecording() {
+      if (!lastWebRecordUrl) {
+        toast("Belum ada hasil rekaman yang tersimpan.");
+        return;
+      }
+      const vid = document.createElement("video");
+      vid.className = "record-video-player";
+      vid.src = lastWebRecordUrl;
+      vid.controls = true;
+      vid.autoplay = true;
+
+      const btnDownload = createPrimaryButton(`⬇️ Download Rekaman (${lastWebRecordFileName})`, () => {
+        const a = document.createElement("a");
+        a.href = lastWebRecordUrl;
+        a.download = lastWebRecordFileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      showCustomFormDialog("🎬 Hasil Record Meeting", [vid, btnDownload], "", null, true);
     }
 
     function createPaymentInfoDisplayCard() {
@@ -2202,7 +3918,6 @@
         const targetUid = getUserIdSmart(uObj);
         const targetNama = getUserNameSmart(uObj);
 
-        // Cegah duplikasi orang yang sama pada tanggal yang sama
         for (let i = 0; i < jadwalPiketList.length; i++) {
           const j = jadwalPiketList[i];
           const jTgl = normalizeDateString(optSmart(j, "Tanggal_Piket", "tanggal_piket", "Tanggal"));
@@ -2648,7 +4363,6 @@
           const rawTgl = optSmart(a, "Tanggal_Piket", "tanggal_piket", "Tanggal");
           const normDate = normalizeDateString(rawTgl);
 
-          // Tanggal yang sudah lewat tidak ditampilkan (otomatis masuk denda)
           if (normDate && normDate < todayStr) continue;
 
           const pYear = normDate.length >= 4 ? normDate.substring(0, 4) : "";
@@ -2731,7 +4445,6 @@
             itemCard.appendChild(btnPhotoRow);
           }
 
-          // Support hapus data piket jika ada yang lupa / kendala / salah input
           itemCard.appendChild(createSecondaryButton("🗑️ Hapus Data Piket Ini", () => {
             showCustomConfirmDialog(
               "Hapus Data Piket?",
@@ -2932,7 +4645,6 @@
         const q = String(query || "").trim().toLowerCase();
         let shownCount = 0;
 
-        // Loop terbalik: User terbaru yang baru ditambahkan muncul di PALING ATAS
         for (let i = usersList.length - 1; i >= 0; i--) {
           const u = usersList[i];
           const uid = getUserIdSmart(u);
@@ -3407,3 +5119,4 @@
   </script>
 </body>
 </html>
+    
