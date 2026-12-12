@@ -3630,26 +3630,63 @@
 
       const judul = optSmart(meetingObj, "Judul_Meeting", "judul_meeting") || "Meeting HMSI";
       const rawRoomUrl = optSmart(meetingObj, "Room_URL", "room_url");
+      let isEmbedMode = false;
+
+      function getCurrentMeetingUrl() {
+        return buildNoLoginMeetingUrl(rawRoomUrl, false, useBackCameraInMeeting);
+      }
+
+      function openMeetingPopupWindow() {
+        if (!rawRoomUrl || !rawRoomUrl.startsWith("http")) {
+          toast("URL ruangan meeting tidak valid.");
+          return;
+        }
+        const targetUrl = getCurrentMeetingUrl();
+        const w = Math.min(1120, Math.max(420, window.screen.availWidth - 80));
+        const h = Math.min(740, Math.max(520, window.screen.availHeight - 90));
+        const left = Math.max(0, Math.round((window.screen.availWidth - w) / 2));
+        const top = Math.max(0, Math.round((window.screen.availHeight - h) / 2));
+
+        const pop = window.open(
+          targetUrl,
+          "HMSI_MEETING_WINDOW",
+          `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+        );
+        if (pop) {
+          window.__HMSI_MTG_POPUP = pop;
+          try { pop.focus(); } catch (e) {}
+          toast("📹 Ruang Meeting dibuka di Jendela Aplikasi (tanpa login Google)!");
+        } else {
+          toast("Popup diblokir browser. Izinkan pop-up atau klik 'Buka di Tab Baru'.");
+        }
+      }
 
       const topBar = document.createElement("div");
       topBar.className = "btn-row";
 
       topBar.appendChild(createSecondaryButton("← Keluar", () => {
+        try {
+          if (window.__HMSI_MTG_POPUP && !window.__HMSI_MTG_POPUP.closed) {
+            window.__HMSI_MTG_POPUP.close();
+          }
+        } catch (e) {}
         showMeetingListScreen();
       }));
 
       const btnSwitchCamera = createSecondaryButton(useBackCameraInMeeting ? "🔄 Cam: Belakang" : "🔄 Cam: Depan", () => {
         useBackCameraInMeeting = !useBackCameraInMeeting;
         btnSwitchCamera.textContent = useBackCameraInMeeting ? "🔄 Cam: Belakang" : "🔄 Cam: Depan";
-        toast(useBackCameraInMeeting ? "Mengganti ke Kamera Belakang..." : "Mengganti ke Kamera Depan...");
-        if (iframeEl && rawRoomUrl.startsWith("http")) {
-          iframeEl.src = buildNoLoginMeetingUrl(rawRoomUrl, false, useBackCameraInMeeting);
+        toast(useBackCameraInMeeting ? "Kamera diset ke Belakang..." : "Kamera diset ke Depan...");
+        if (isEmbedMode && iframeEl) {
+          iframeEl.src = getCurrentMeetingUrl();
+        } else if (window.__HMSI_MTG_POPUP && !window.__HMSI_MTG_POPUP.closed) {
+          openMeetingPopupWindow();
         }
       });
       topBar.appendChild(btnSwitchCamera);
 
       topBar.appendChild(createSecondaryButton("🖥️ Info Share Screen", () => {
-        toast("Klik ikon layar (Share Screen) langsung pada toolbar bawah di dalam ruang meeting!");
+        toast("Di jendela Meeting, klik ikon layar (Share Screen) pada toolbar bawah untuk membagikan layar/slide!");
       }));
 
       rootContainer.appendChild(topBar);
@@ -3688,7 +3725,7 @@
           tvRecordStatus.textContent = `✔ Rekaman tersimpan: ${lastWebRecordFileName}`;
           tvRecordStatus.style.color = COLOR_GREEN;
         } else {
-          tvRecordStatus.textContent = "Klik 'Mulai Record' untuk merekam layar meeting beserta suara (Share Screen tersedia di toolbar bawah).";
+          tvRecordStatus.textContent = "Klik 'Mulai Record' lalu pilih jendela/tab Meeting HMSI + centang Share Audio agar video & suara terekam.";
           tvRecordStatus.style.color = COLOR_MUTED;
         }
       }
@@ -3706,99 +3743,65 @@
         }
       };
 
-      const iframeEl = document.createElement("iframe");
-      iframeEl.className = "meeting-iframe";
-      iframeEl.allow = "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *; speaker-selection *";
-      iframeEl.allowFullscreen = true;
-      if (rawRoomUrl.startsWith("http")) {
-        iframeEl.src = buildNoLoginMeetingUrl(rawRoomUrl, false, useBackCameraInMeeting);
-      } else {
-        toast("URL ruangan meeting tidak valid.");
-      }
-      rootContainer.appendChild(iframeEl);
-    }
+      // Panel Ruang Meeting (Anti-Blokir X-Frame-Options di Browser Web)
+      const roomPanel = createCardLayout();
+      roomPanel.style.marginTop = "10px";
+      roomPanel.style.border = `1.5px solid ${COLOR_YELLOW}`;
+      roomPanel.style.alignItems = "center";
+      roomPanel.style.textAlign = "center";
 
-    async function startWebScreenRecord(meetingTitle) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-        toast("Browser ini tidak mendukung Screen Record. Gunakan Chrome / Edge di PC atau APK Android.");
-        return;
-      }
-      try {
-        // Tangkap layar + audio tab/sistem
-        webRecDisplayStream = await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: 24 },
-          audio: true
-        });
+      roomPanel.appendChild(createLabel("🎥 RUANG MEETING SIAP DIGABUNG", 18, COLOR_YELLOW, true));
+      roomPanel.appendChild(createLabel(
+        `Judul: ${judul}\nAkun Otomatis: ${currentUserName} (${currentUserRole})\n\n` +
+        `Browser memblokir embed iframe dari server meeting publik demi keamanan. Klik tombol di bawah untuk membuka ruang meeting di jendela terpisah — peserta Web & Android langsung masuk ke ruangan yang sama tanpa login Google.`,
+        13, COLOR_TEXT, false
+      ));
 
-        // Gabungkan dengan audio mikrofon agar suara peserta & suara kita ikut terekam jelas
-        let finalStream = webRecDisplayStream;
-        try {
-          webRecMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          webRecAudioCtx = new AudioCtx();
-          const dest = webRecAudioCtx.createMediaStreamDestination();
+      const btnLaunchPopup = createPrimaryButton("🚀 BUKA RUANG MEETING (JENDELA APLIKASI)", () => {
+        openMeetingPopupWindow();
+      });
+      btnLaunchPopup.style.marginTop = "12px";
+      roomPanel.appendChild(btnLaunchPopup);
 
-          if (webRecDisplayStream.getAudioTracks().length > 0) {
-            const sysSrc = webRecAudioCtx.createMediaStreamSource(new MediaStream(webRecDisplayStream.getAudioTracks()));
-            sysSrc.connect(dest);
-          }
-          if (webRecMicStream.getAudioTracks().length > 0) {
-            const micSrc = webRecAudioCtx.createMediaStreamSource(webRecMicStream);
-            micSrc.connect(dest);
-          }
+      const altRow = document.createElement("div");
+      altRow.className = "btn-row";
 
-          finalStream = new MediaStream([
-            ...webRecDisplayStream.getVideoTracks(),
-            ...dest.stream.getAudioTracks()
-          ]);
-        } catch (micErr) {
-          // Jika mikrofon ditolak, tetap lanjut rekam layar + audio sistem
+      altRow.appendChild(createSecondaryButton("🌐 Buka di Tab Baru", () => {
+        if (rawRoomUrl.startsWith("http")) {
+          window.open(getCurrentMeetingUrl(), "_blank");
+        } else {
+          toast("URL ruangan meeting tidak valid.");
         }
+      }));
 
-        webRecChunks = [];
-        const cleanTitle = String(meetingTitle || "Meeting_HMSI").replace(/[^a-zA-Z0-9_]/g, "_").substring(0, 24);
-        const ts = new Date().toISOString().replace(/[-:T]/g, "").substring(0, 14);
-        const preferredMime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
-          ? "video/webm;codecs=vp9,opus"
-          : MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
-          ? "video/webm;codecs=vp8,opus"
-          : "video/webm";
-
-        lastWebRecordFileName = `HMSI_${cleanTitle}_${ts}.webm`;
-        webRecMediaRecorder = new MediaRecorder(finalStream, { mimeType: preferredMime });
-
-        webRecMediaRecorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) webRecChunks.push(ev.data);
-        };
-
-        webRecMediaRecorder.onstop = () => {
-          const blob = new Blob(webRecChunks, { type: preferredMime });
-          if (lastWebRecordUrl) {
-            try { URL.revokeObjectURL(lastWebRecordUrl); } catch (e) {}
+      let iframeEl = null;
+      const btnTryEmbed = createSecondaryButton("🧩 Coba Mode Iframe (Opsional)", () => {
+        isEmbedMode = !isEmbedMode;
+        if (isEmbedMode) {
+          if (!iframeEl) {
+            iframeEl = document.createElement("iframe");
+            iframeEl.className = "meeting-iframe";
+            iframeEl.allow = "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *; speaker-selection *";
+            iframeEl.allowFullscreen = true;
+            rootContainer.appendChild(iframeEl);
           }
-          lastWebRecordUrl = URL.createObjectURL(blob);
-          isWebRecording = false;
-          cleanupWebRecordStreams();
-          toast(`✔ Rekaman selesai! Klik tombol '🎬 Hasil Record' untuk memutar atau download.`);
-          if (onWebRecordStateChanged) onWebRecordStateChanged();
-        };
+          iframeEl.style.display = "block";
+          iframeEl.src = getCurrentMeetingUrl();
+          btnTryEmbed.textContent = "🙈 Sembunyikan Iframe";
+          toast("Mencoba mode iframe (jika tetap abu-abu, gunakan tombol Buka Ruang Meeting di atas).");
+        } else {
+          if (iframeEl) {
+            iframeEl.src = "about:blank";
+            iframeEl.style.display = "none";
+          }
+          btnTryEmbed.textContent = "🧩 Coba Mode Iframe (Opsional)";
+        }
+      });
+      altRow.appendChild(btnTryEmbed);
 
-        webRecDisplayStream.getVideoTracks()[0].onended = () => {
-          if (isWebRecording) stopWebScreenRecord();
-        };
-
-        webRecMediaRecorder.start(500);
-        isWebRecording = true;
-        toast("🔴 Screen Record + Suara dimulai!");
-        if (onWebRecordStateChanged) onWebRecordStateChanged();
-      } catch (err) {
-        cleanupWebRecordStreams();
-        isWebRecording = false;
-        toast("Screen Record dibatalkan atau gagal: " + (err.message || ""));
-        if (onWebRecordStateChanged) onWebRecordStateChanged();
-      }
+      roomPanel.appendChild(altRow);
+      rootContainer.appendChild(roomPanel);
     }
-
     function stopWebScreenRecord() {
       if (webRecMediaRecorder && webRecMediaRecorder.state !== "inactive") {
         webRecMediaRecorder.stop();
