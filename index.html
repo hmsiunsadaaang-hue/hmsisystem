@@ -207,7 +207,7 @@
 
     .btn-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
       margin: 6px 0;
       flex-wrap: wrap;
@@ -215,7 +215,7 @@
 
     .btn-row > button {
       flex: 1;
-      min-width: 120px;
+      min-width: 100px;
     }
 
     /* GRID MENU KOTAK 1:1 BERJEJER KE SAMPING */
@@ -331,14 +331,66 @@
       display: none;
     }
 
-    /* Tambahan CSS Khusus Chat & Meeting (tidak mengubah style lama) */
+    /* Lampiran Chat dengan Tombol Silang (X) */
+    .attach-preview-wrapper {
+      position: relative;
+      display: none;
+      background-color: var(--color-bg);
+      border: 1.5px solid var(--color-yellow);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .attach-preview-wrapper img {
+      max-width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .btn-clear-attach {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--color-red);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Panel Draft Voice Note di Chat */
+    .vn-draft-panel {
+      display: none;
+      background-color: var(--color-bg);
+      border: 1.5px solid var(--color-blue-read);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Chat Area */
     .chat-messages-scroll {
       background-color: #0b1222;
       border: 1px solid #334155;
       border-radius: 14px;
       padding: 12px;
-      height: 54vh;
-      min-height: 300px;
+      height: 50vh;
+      min-height: 280px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -390,14 +442,135 @@
       font-size: 11px;
     }
 
-    .meeting-iframe {
+    /* Native Live Meeting / Video Call Proporsional (Anti-Gepeng) */
+    .live-media-frame {
       width: 100%;
-      height: 66vh;
-      min-height: 440px;
-      border: 2px solid #334155;
+      min-height: 240px;
+      max-height: 460px;
+      background-color: #000000;
       border-radius: 12px;
-      background: #000;
+      border: 1.5px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 8px 0;
+      position: relative;
+    }
+
+    .live-media-frame video,
+    .live-media-frame img {
+      max-width: 100%;
+      max-height: 440px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .live-peers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      width: 100%;
       margin-top: 8px;
+    }
+
+    .remote-peer-img {
+      max-width: 100%;
+      max-height: 420px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #000;
+      cursor: zoom-in;
+      display: block;
+      margin: 8px auto 4px auto;
+    }
+
+    /* Floating Incoming Call Notification Bar (Seperti Notif Bar Android) */
+    #incomingCallBanner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 520px;
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      border: 2px solid var(--color-green);
+      border-radius: 18px;
+      padding: 16px;
+      z-index: 9998;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #incomingCallBanner.active {
+      display: flex;
+    }
+
+    /* Floating Control Bar saat Share Screen Aktif */
+    #floatingShareBar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid var(--color-yellow);
+      border-radius: 26px;
+      padding: 8px 12px;
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    #floatingShareBar.active {
+      display: flex;
+    }
+
+    .float-pill-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: #334155;
+    }
+
+    /* Zoom Live Share Screen / Video Modal */
+    .zoom-viewport {
+      width: 100%;
+      height: 62vh;
+      background: #000;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .zoom-viewport:active {
+      cursor: grabbing;
+    }
+
+    .zoom-viewport img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      transform-origin: center center;
+      transition: transform 0.06s linear;
     }
 
     .record-video-player {
@@ -406,6 +579,21 @@
       border-radius: 10px;
       background: #000;
       margin: 8px 0;
+    }
+
+    .loading-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #334155;
+      border-top: 4px solid var(--color-yellow);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 14px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
 
     #toastBox {
@@ -435,7 +623,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -452,13 +640,17 @@
       border: 1px solid var(--color-yellow);
       border-radius: 14px;
       width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
+      max-width: 520px;
+      max-height: 92vh;
       overflow-y: auto;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .dialog-box.wide {
+      max-width: 820px;
     }
 
     .dialog-title {
@@ -496,23 +688,61 @@
       max-height: 55vh;
       background: #000;
       border-radius: 10px;
-      object-fit: cover;
+      object-fit: contain;
     }
   </style>
 </head>
 <body>
 
+  <!-- Floating Notifikasi Telepon / VC Masuk (Dengan Tombol Jawab, Video & Tolak) -->
+  <div id="incomingCallBanner">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong id="incCallBannerTitle" style="color:#EAB308; font-size:15px;">📞 Panggilan Masuk HMSI</strong>
+      <span style="font-size:11px; color:#22C55E; font-weight:700;">● BERDERING</span>
+    </div>
+    <div id="incCallBannerBody" style="font-size:13.5px; color:#F8FAFC;"></div>
+    <div class="btn-row" style="margin-top:4px;">
+      <button class="btn-secondary" id="btnIncAnswerVoice" style="background:#16A34A; font-weight:700;">✅ Jawab</button>
+      <button class="btn-secondary" id="btnIncAnswerVideo" style="background:#0284C7; font-weight:700;">📹 Video</button>
+      <button class="btn-primary" id="btnIncReject">❌ Tolak</button>
+    </div>
+  </div>
+
+  <!-- Floating Control saat Share Screen Aktif -->
+  <div id="floatingShareBar">
+    <span id="floatShareStatus" style="font-size:12px; font-weight:700; color:#22C55E;">🖥️ LIVE</span>
+    <button class="float-pill-btn" id="btnFloatPauseShare">⏸️ Jeda</button>
+    <button class="float-pill-btn" id="btnFloatStopShare" style="background:#DC2626;">⏹️ Stop</button>
+  </div>
+
   <div id="rootContainer"></div>
   <div id="toastBox"></div>
 
-  <!-- Modal Dinamis untuk Konfirmasi Hapus & Form Edit -->
+  <!-- Modal Dinamis untuk Konfirmasi Hapus, Pratinjau Gambar & Form Edit -->
   <div id="customDialogModal" class="modal-overlay">
-    <div class="dialog-box">
+    <div class="dialog-box" id="customDialogBox">
       <div class="dialog-title" id="customDialogTitle"></div>
       <div id="customDialogBody"></div>
       <div class="btn-row">
         <button class="btn-primary" id="customDialogConfirm">Ya</button>
         <button class="btn-secondary" id="customDialogCancel">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Zoom Live Share Screen / Video Peserta -->
+  <div id="zoomLiveModal" class="modal-overlay">
+    <div class="dialog-box wide">
+      <div class="dialog-title" id="zoomLiveTitle">🔍 Zoom Live</div>
+      <div id="zoomLiveHint" style="font-size:12px; color:#EAB308; font-weight:700;">Zoom: 100% (Cubit / Scroll / Tombol ➕➖, Geser untuk detail)</div>
+      <div class="zoom-viewport" id="zoomViewport">
+        <img id="zoomLiveImg" alt="Live Stream Zoom" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btnZoomOut">➖ Perkecil</button>
+        <button class="btn-secondary" id="btnZoomReset">1x Reset</button>
+        <button class="btn-primary" id="btnZoomIn">➕ Perbesar</button>
+        <button class="btn-secondary" id="btnZoomClose">✖ Tutup</button>
       </div>
     </div>
   </div>
@@ -540,7 +770,7 @@
     </div>
   </div>
 
-  <!-- Modal Kamera Langsung WebRTC + Fallback Native Camera -->
+  <!-- Modal Kamera Langsung WebRTC + Fallback Native Camera (Untuk Piket / Foto) -->
   <div id="liveCamModal" class="modal-overlay">
     <div class="dialog-box">
       <div class="dialog-title" id="liveCamTitle">📸 Kamera Langsung HMSI</div>
@@ -560,43 +790,79 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI API SERVICE & LOGO GITHUB (SINKRON DENGAN ApiService.kt)
+    // KONFIGURASI API SERVICE (TIMEOUT + AUTO-RETRY AMAN SINKRON ApiService.kt)
     // =========================================================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3uQ-8jgq0DxppOUJ6jjqX-R-xVOqWGSx8ahhesKeMEWUAJXmbRAr_aYzcr89_VQNN-Q/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgvxd_DSnTKCZM6o8omqCxoHbC34rNhYG5W6mW-ieoTyzms1fT5ScuAiWsCKmwcJGCOw/exec";
+    const SESSION_STORAGE_KEY = "HMSI_SESSION_PREFS_V1";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
     const LOGO_CANDIDATES = [
       "logo-hmsi.png",
       "logo_hmsi.png",
       "https://raw.githubusercontent.com/hmsiunsadaaang-hue/hmsisystem/main/logo-hmsi.png",
-      "https://raw.githubusercontent.com/hmsiunsadaaang-hue/hmsisystem/main/logo_hmsi.png",
       "logo.png"
     ];
 
     const ApiService = {
-      post: async function(payload, callback) {
-        try {
-          const response = await fetch(SCRIPT_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "text/plain;charset=utf-8"
-            },
-            body: JSON.stringify(payload),
-            redirect: "follow"
-          });
-          const text = await response.text();
-          const jsonRes = JSON.parse(text);
-          callback(jsonRes);
-        } catch (err) {
-          callback({
-            status: "error",
-            message: "Koneksi gagal: " + (err.message || "Periksa jaringan internet")
-          });
+      post: function(payload, callback) {
+        this._postInternal(payload, 45000, callback);
+      },
+      postFast: function(payload, callback) {
+        this._postInternal(payload, 15000, callback);
+      },
+      _postInternal: async function(payload, timeoutMs, callback) {
+        const actionName = String(payload && payload.action || "");
+        const isReadOnly = [
+          "login",
+          "getDashboardData",
+          "getChatAndCallData",
+          "pollIncomingCall",
+          "syncLiveRoom"
+        ].includes(actionName);
+        const maxAttempts = isReadOnly ? 2 : 1;
+        let lastErr = null;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            const response = await fetch(SCRIPT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload),
+              redirect: "follow",
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+            const text = (await response.text()).trim();
+            if (!text.startsWith("{")) {
+              throw new Error("Respons server bukan JSON (cek ulang Deploy Apps Script).");
+            }
+            const jsonRes = JSON.parse(text);
+            callback(jsonRes);
+            return;
+          } catch (err) {
+            clearTimeout(timer);
+            lastErr = err;
+            if (attempt < maxAttempts) {
+              await new Promise((r) => setTimeout(r, 600));
+              continue;
+            }
+          }
         }
+
+        let errMsg = "Koneksi gagal. Periksa jaringan internet.";
+        if (lastErr && lastErr.name === "AbortError") {
+          errMsg = "Koneksi lambat (Timeout). Coba ulangi atau periksa sinyal.";
+        } else if (lastErr && lastErr.message) {
+          errMsg = "Koneksi gagal: " + lastErr.message;
+        }
+        callback({ status: "error", message: errMsg });
       }
     };
 
     // =========================================================================
-    // STATE PENGGUNA & DATA LIVE GOOGLE SHEETS (100% SAMA DENGAN MainActivity.kt)
+    // STATE PENGGUNA & DATA LIVE GOOGLE SHEETS (100% PARITAS DENGAN ANDROID)
     // =========================================================================
     const COLOR_BG = "#0F172A";
     const COLOR_CARD = "#1E293B";
@@ -615,6 +881,7 @@
     let currentUserRole = "";
     let currentUserDivisi = "";
     let hasShownInitialKasPopup = false;
+    let hasLoadedDashboardOnce = false;
     let isSubmittingVerification = false;
 
     let startingBalance = 0;
@@ -631,11 +898,45 @@
     let meetingsList = [];
     let activeMeetingObj = null;
     let useBackCameraInMeeting = false;
-    const meetingServerOptions = [
-      ["Server Utama — Langsung di Aplikasi & Tanpa Watermark (vdo.ninja)", "https://vdo.ninja"],
-      ["Server Cadangan 1 — Tanpa Login (meet.ffmuc.net)", "https://meet.ffmuc.net"],
-      ["Server Cadangan 2 — Tanpa Login (jitsi.riot.im)", "https://jitsi.riot.im"]
-    ];
+
+    // State Native Live Room (Meeting Video & Telepon/VC 2-Arah Sinkron Android)
+    let isLiveRoomActive = false;
+    let activeLiveRoomId = "";
+    let activeCallId = "";
+    let activeCallPeerName = "";
+    let isLiveRoomVoiceOnly = false;
+    let liveCamEnabled = true;
+    let liveMicEnabled = true;
+    let isLiveSyncInFlight = false;
+    let liveSyncTimer = null;
+
+    let liveLocalCamStream = null;
+    let liveLocalVideoEl = null;
+    let liveShareStream = null;
+    let liveShareVideoEl = null;
+    let isWebSharingScreen = false;
+    let isWebSharePaused = false;
+    let onWebShareStateChanged = null;
+
+    // Audio PCM 8000Hz Mono Int16 (100% Kompatibel dengan Android AudioRecord/AudioTrack)
+    let liveAudioMicStream = null;
+    let liveAudioCaptureCtx = null;
+    let liveAudioProcessor = null;
+    let liveAudioPlayCtx = null;
+    let liveNextPlayTime = 0;
+    let outgoingAudioChunks = [];
+    let outgoingAudioByteLen = 0;
+    let outgoingAudioSeq = 0;
+    let playedPeerAudioSeq = {};
+
+    let activeRemoteTilesContainer = null;
+    let activeLiveStatusLabel = null;
+
+    // State Zoom Live Share Screen / Video Peserta
+    let activeZoomedPeerId = "";
+    let zoomScale = 1.0;
+    let zoomOffX = 0;
+    let zoomOffY = 0;
 
     // State Screen Record Meeting Web (Video + Suara)
     let webRecDisplayStream = null;
@@ -648,7 +949,7 @@
     let lastWebRecordFileName = "";
     let onWebRecordStateChanged = null;
 
-    // State Chat & Telepon
+    // State Chat, Telepon & Voice Note
     let chatPeerId = "";
     let chatPeerName = "";
     let chatMessagesList = [];
@@ -657,9 +958,25 @@
     let lastNotifiedChatId = "";
     let isChatSelectMode = false;
     let selectedChatIds = new Set();
-    let isIncomingCallDialogShowing = false;
     let callPollTimer = null;
+    let isCallPollInFlight = false;
     let chatRefreshTimer = null;
+    let isChatLoadInFlight = false;
+
+    // State Voice Note Chat
+    let vnMediaRecorder = null;
+    let vnMicStream = null;
+    let vnRecordedChunks = [];
+    let vnDraftBlob = null;
+    let vnDraftUrl = "";
+    let vnDraftMime = "audio/mp4";
+    let vnDraftExt = "m4a";
+    let isVnRecording = false;
+    let vnRecordStartMs = 0;
+    let vnDurationStr = "00:00";
+    let vnTimerInterval = null;
+    let vnAudioPlayer = null;
+    let activePlayingVnId = "";
 
     let transactionsList = [];
     let uangKasList = [];
@@ -696,7 +1013,129 @@
     const rootContainer = document.getElementById("rootContainer");
 
     // =========================================================================
-    // HELPER VALIDASI HAK AKSES ROLE (CASE-INSENSITIVE & SAMA DENGAN ANDROID)
+    // MANAJEMEN SESI LOGIN 7 HARI (AUTO-LOGOUT 1 MINGGU SEKALI)
+    // =========================================================================
+    function saveUserSession() {
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          userId: currentUserId,
+          userName: currentUserName,
+          userUsername: currentUserUsername,
+          userRole: currentUserRole,
+          userDivisi: currentUserDivisi,
+          loginTimeMs: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function clearUserSession() {
+      hasLoadedDashboardOnce = false;
+      try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+    }
+
+    function getSavedSessionObj() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isSavedSessionStillValid() {
+      const s = getSavedSessionObj();
+      if (!s || !s.userId || !s.loginTimeMs) return false;
+      return (Date.now() - Number(s.loginTimeMs)) < SEVEN_DAYS_MS;
+    }
+
+    function tryRestoreSavedSession() {
+      if (!isSavedSessionStillValid()) return false;
+      const s = getSavedSessionObj();
+      currentUserId = s.userId || "";
+      currentUserName = s.userName || "";
+      currentUserUsername = s.userUsername || "";
+      currentUserRole = s.userRole || "User Biasa";
+      currentUserDivisi = s.userDivisi || "";
+      return currentUserId !== "";
+    }
+
+    function getRemainingSessionDaysLabel() {
+      const s = getSavedSessionObj();
+      const loginTime = s && s.loginTimeMs ? Number(s.loginTimeMs) : Date.now();
+      const remainMs = Math.max(0, SEVEN_DAYS_MS - (Date.now() - loginTime));
+      const remainDays = Math.min(7, Math.max(1, Math.floor(remainMs / (24 * 60 * 60 * 1000)) + 1));
+      return `Sesi aktif (±${remainDays} hari tersisa)`;
+    }
+
+    function performLogout() {
+      clearUserSession();
+      showLoginScreen();
+    }
+
+    function bootRestoredSessionWithRetry() {
+      showSessionLoadingScreen();
+      refreshAllDataAndShow(
+        true,
+        () => {
+          startIncomingCallPolling();
+          showDashboardScreen(false);
+        },
+        (errMsg) => {
+          if (!hasLoadedDashboardOnce) {
+            showConnectionRetryScreen(errMsg);
+          } else {
+            toast(errMsg);
+            showDashboardScreen(false);
+          }
+        }
+      );
+    }
+
+    function showSessionLoadingScreen() {
+      setScreenState("LOADING", false);
+      rootContainer.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "login-wrapper";
+      box.style.marginTop = "120px";
+      const sp = document.createElement("div");
+      sp.className = "loading-spinner";
+      box.appendChild(sp);
+      const l1 = createLabel(`Memuat data ${currentUserName}...`, 16, COLOR_YELLOW, true);
+      l1.style.textAlign = "center";
+      const l2 = createLabel("Menghubungkan ke server Google Sheets HMSI", 12, COLOR_MUTED, false);
+      l2.style.textAlign = "center";
+      box.appendChild(l1);
+      box.appendChild(l2);
+      rootContainer.appendChild(box);
+    }
+
+    function showConnectionRetryScreen(errorMsg) {
+      setScreenState("RETRY_LOAD", false);
+      rootContainer.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "login-wrapper";
+      wrap.style.marginTop = "80px";
+      const card = createCardLayout();
+      const t = createLabel("⚠️ Gagal Memuat Data HMSI", 18, COLOR_YELLOW, true);
+      t.style.textAlign = "center";
+      const m = createLabel(errorMsg, 13, COLOR_TEXT, false);
+      m.style.textAlign = "center";
+      m.style.padding = "10px 0";
+      const h = createLabel("Agar saldo & data tidak tampil Rp 0, tekan tombol di bawah untuk menyinkronkan ulang.", 12, COLOR_MUTED, false);
+      h.style.textAlign = "center";
+      h.style.paddingBottom = "12px";
+      card.appendChild(t);
+      card.appendChild(m);
+      card.appendChild(h);
+      card.appendChild(createPrimaryButton("🔄 COBA MUAT ULANG DATA", () => bootRestoredSessionWithRetry()));
+      card.appendChild(createSecondaryButton("🚪 Ganti Akun / Login Ulang", () => performLogout()));
+      wrap.appendChild(card);
+      rootContainer.appendChild(wrap);
+    }
+
+    // =========================================================================
+    // HELPER VALIDASI HAK AKSES ROLE & LIFECYCLE
     // =========================================================================
     function hasRole(...allowedRoles) {
       const cleanRole = String(currentUserRole || "").trim().toLowerCase();
@@ -714,7 +1153,21 @@
     window.addEventListener("DOMContentLoaded", () => {
       requestNecessaryPermissions();
       setupBackNavigationHandler();
-      showLoginScreen();
+      setupZoomModalListeners();
+      setupFloatingShareListeners();
+
+      if (tryRestoreSavedSession()) {
+        bootRestoredSessionWithRetry();
+      } else {
+        clearUserSession();
+        showLoginScreen();
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (isLiveRoomActive && activeCallId) {
+        cleanupLiveRoom(true);
+      }
     });
 
     function requestNecessaryPermissions() {
@@ -741,11 +1194,16 @@
       window.addEventListener("popstate", () => {
         if (currentScreenState === "CHAT_ROOM") {
           stopChatAutoRefresh();
+          stopVoiceNoteAll();
           isChatSelectMode = false;
           selectedChatIds.clear();
           showChatAndCallHubScreen(false);
         } else if (currentScreenState === "MEETING_ROOM") {
+          cleanupLiveRoom(false);
           showMeetingListScreen(false);
+        } else if (currentScreenState === "CALL_ROOM") {
+          cleanupLiveRoom(true);
+          showChatAndCallHubScreen(false);
         } else if (currentScreenState.startsWith("ACC_SUB_")) {
           showAccountingHubScreen(false);
         } else if ([
@@ -757,7 +1215,7 @@
         ].includes(currentScreenState)) {
           showDashboardScreen(false);
         } else if (currentScreenState === "DASHBOARD") {
-          toast("Tekan tombol Keluar (Logout) jika ingin berganti akun, atau tutup aplikasi.");
+          toast("Tekan tombol Keluar (Logout) jika ingin berganti akun.");
           window.history.pushState({ screen: "DASHBOARD" }, "");
         }
       });
@@ -772,12 +1230,15 @@
     }
 
     // =========================================================================
-    // POLLING NOTIFIKASI TELEPON MASUK & CHAT BARU (REALTIME SINKRON ANDROID)
+    // POLLING NOTIFIKASI TELEPON/VC MASUK & CHAT BARU (ANTI-TABRAKAN)
     // =========================================================================
     function startIncomingCallPolling() {
       stopIncomingCallPolling();
-      pollIncomingCallOnce();
-      callPollTimer = setInterval(pollIncomingCallOnce, 6000);
+      callPollTimer = setInterval(() => {
+        if (!isLiveRoomActive && !isCallPollInFlight) {
+          pollIncomingCallOnce();
+        }
+      }, 7500);
     }
 
     function stopIncomingCallPolling() {
@@ -785,6 +1246,7 @@
         clearInterval(callPollTimer);
         callPollTimer = null;
       }
+      hideIncomingCallBanner();
     }
 
     function stopChatAutoRefresh() {
@@ -813,50 +1275,77 @@
       } catch (e) {}
     }
 
+    function hideIncomingCallBanner() {
+      const banner = document.getElementById("incomingCallBanner");
+      if (banner) banner.classList.remove("active");
+    }
+
+    function showIncomingCallBanner(callId, callerName, roomUrl, isVideo) {
+      const banner = document.getElementById("incomingCallBanner");
+      const titleEl = document.getElementById("incCallBannerTitle");
+      const bodyEl = document.getElementById("incCallBannerBody");
+      const btnVoice = document.getElementById("btnIncAnswerVoice");
+      const btnVideo = document.getElementById("btnIncAnswerVideo");
+      const btnReject = document.getElementById("btnIncReject");
+
+      titleEl.textContent = isVideo ? "📹 Video Call Masuk HMSI" : "📞 Telepon Masuk HMSI";
+      bodyEl.textContent = `${callerName} sedang memanggil kamu. Pilih Jawab, Video, atau Tolak langsung di sini.`;
+      banner.classList.add("active");
+
+      const targetUrl = roomUrl || callId;
+      btnVoice.onclick = () => {
+        hideIncomingCallBanner();
+        updateCallStatusRemote(callId, "ACCEPTED", targetUrl);
+        showCallRoomScreen(callId, callerName, extractRoomKey(targetUrl), false);
+      };
+      btnVideo.onclick = () => {
+        hideIncomingCallBanner();
+        updateCallStatusRemote(callId, "ACCEPTED", targetUrl);
+        showCallRoomScreen(callId, callerName, extractRoomKey(targetUrl), true);
+      };
+      btnReject.onclick = () => {
+        hideIncomingCallBanner();
+        updateCallStatusRemote(callId, "REJECTED", targetUrl);
+        toast(`Panggilan dari ${callerName} ditolak.`);
+      };
+    }
+
     function pollIncomingCallOnce() {
       if (!currentUserId && !currentUserName) return;
-      ApiService.post({
+      if (!isSavedSessionStillValid()) {
+        toast("Sesi login 1 minggu telah berakhir. Silakan login kembali.");
+        performLogout();
+        return;
+      }
+      if (isCallPollInFlight) return;
+      isCallPollInFlight = true;
+
+      ApiService.postFast({
         action: "pollIncomingCall",
         userId: currentUserId,
         userName: currentUserName
       }, (res) => {
+        isCallPollInFlight = false;
         if (res.status !== "success") return;
 
-        // 1. Panggilan Telepon Masuk
+        // 1. Panggilan Telepon / Video Call Masuk
         const inc = res.incomingCall;
-        if (inc && inc.ID_Call && inc.ID_Call !== lastNotifiedCallId) {
-          lastNotifiedCallId = inc.ID_Call;
-          const callerName = inc.Caller_Nama || "Anggota HMSI";
-          const roomUrl = inc.Room_URL || "";
-          playIncomingCallBeep();
-          triggerBrowserNotification(
-            "HMSI_CALL_ALERT",
-            "📞 Panggilan Masuk HMSI",
-            `${callerName} sedang menelepon kamu! Klik untuk menjawab.`
-          );
-          if (!isIncomingCallDialogShowing) {
-            isIncomingCallDialogShowing = true;
-            showCustomConfirmDialog(
-              "📞 Panggilan Masuk",
-              `${callerName} sedang menelepon kamu.\n\nApakah kamu ingin mengangkat panggilan suara sekarang?`,
-              "✅ Angkat Telepon",
-              () => {
-                isIncomingCallDialogShowing = false;
-                updateCallStatusRemote(inc.ID_Call, "ACCEPTED");
-                if (roomUrl.startsWith("http")) {
-                  window.open(buildNoLoginMeetingUrl(roomUrl, true, false), "_blank");
-                } else {
-                  toast("Link ruang telepon tidak tersedia.");
-                }
-              },
-              "❌ Tolak",
-              () => {
-                isIncomingCallDialogShowing = false;
-                updateCallStatusRemote(inc.ID_Call, "REJECTED");
-                toast(`Panggilan dari ${callerName} ditolak.`);
-              }
+        if (inc && inc.ID_Call) {
+          if (inc.ID_Call !== lastNotifiedCallId && !isLiveRoomActive) {
+            lastNotifiedCallId = inc.ID_Call;
+            const callerName = inc.Caller_Nama || "Anggota HMSI";
+            const roomUrl = inc.Room_URL || inc.ID_Call;
+            const isVideo = String(inc.Call_Type || "VOICE").toUpperCase() === "VIDEO";
+            playIncomingCallBeep();
+            triggerBrowserNotification(
+              "HMSI_CALL_ALERT",
+              isVideo ? "📹 Video Call Masuk HMSI" : "📞 Telepon Masuk HMSI",
+              `${callerName} sedang memanggil kamu! Klik notifikasi untuk menjawab.`
             );
+            showIncomingCallBanner(inc.ID_Call, callerName, roomUrl, isVideo);
           }
+        } else {
+          hideIncomingCallBanner();
         }
 
         // 2. Chat Baru Belum Dibaca
@@ -868,6 +1357,7 @@
           const sName = String(latestChat.Sender_Nama || "Anggota HMSI");
           const msgTxt = String(latestChat.Message_Text || "").trim();
           const imgUrl = String(latestChat.Image_URL || "-");
+          const audioUrl = String(latestChat.Audio_URL || "-");
 
           const isCurrentlyChattingWithSender =
             currentScreenState === "CHAT_ROOM" &&
@@ -877,7 +1367,11 @@
             lastNotifiedChatId = cid;
             const preview = msgTxt
               ? msgTxt
-              : (imgUrl.startsWith("http") ? "📷 Mengirim gambar / struk" : "Pesan baru masuk");
+              : audioUrl.startsWith("http")
+              ? "🎤 Mengirim Voice Note"
+              : imgUrl.startsWith("http")
+              ? "📷 Mengirim gambar / struk"
+              : "Pesan baru masuk";
             const notifTitle = unreadCount > 1
               ? `💬 Chat Baru dari ${sName} (+${unreadCount} belum dibaca)`
               : `💬 Pesan Baru dari ${sName}`;
@@ -888,35 +1382,21 @@
       });
     }
 
-    function updateCallStatusRemote(callId, status) {
-      ApiService.post({
+    function updateCallStatusRemote(callId, status, roomUrl = "") {
+      ApiService.postFast({
         action: "updateCallStatus",
         callId: callId,
-        newStatus: status
+        newStatus: status,
+        roomUrl: roomUrl || callId,
+        endedBy: currentUserName || "Pengguna HMSI"
       }, () => {});
     }
 
-    // =========================================================================
-    // HELPER URL MEETING & TELEPON (EMBED LANGSUNG, TANPA LOGIN & TANPA WATERMARK)
-    // =========================================================================
-    function extractCleanMeetingRoomCode(rawUrl) {
-      const clean = String(rawUrl || "").trim().split("#")[0].replace(/\/+$/, "");
-      const qMatch = clean.match(/[?&]room=([a-zA-Z0-9_-]+)/i);
-      const rawSlug = qMatch ? qMatch[1] : (clean.substring(clean.lastIndexOf("/") + 1) || "HMSIRoom");
-      const alphaNum = rawSlug.replace(/[^a-zA-Z0-9]/g, "");
-      if (!alphaNum) return "HMSI_Meeting";
-      return alphaNum.length > 30 ? ("HMSI" + alphaNum.slice(-26)) : alphaNum;
-    }
-
-    function buildNoLoginMeetingUrl(rawUrl, isVoiceOnly = false, useBackCam = false) {
-      const roomCode = extractCleanMeetingRoomCode(rawUrl);
-      const displayLabel = currentUserRole ? `${currentUserName} (${currentUserRole})` : (currentUserName || "Anggota HMSI");
-      const encodedName = encodeURIComponent(displayLabel);
-      const facingMode = useBackCam ? "environment" : "user";
-      if (isVoiceOnly) {
-        return `https://vdo.ninja/?room=${roomCode}&label=${encodedName}&novideo&autostart&noheader`;
-      }
-      return `https://vdo.ninja/?room=${roomCode}&label=${encodedName}&webcam&autostart&noheader&facingmode=${facingMode}`;
+    function extractRoomKey(rawUrlOrId) {
+      const clean = String(rawUrlOrId || "").trim().split("#")[0].replace(/\/+$/, "");
+      const idx = clean.lastIndexOf("/");
+      const slug = (idx >= 0 ? clean.substring(idx + 1) : clean) || "HMSI_Room";
+      return slug.replace(/[^a-zA-Z0-9_-]/g, "_").substring(0, 42);
     }
 
     // =========================================================================
@@ -924,11 +1404,13 @@
     // =========================================================================
     function showCustomConfirmDialog(title, message, confirmLabel, onConfirm, cancelLabel = "Batal", onCancel = null) {
       const modal = document.getElementById("customDialogModal");
+      const box = document.getElementById("customDialogBox");
       const titleEl = document.getElementById("customDialogTitle");
       const bodyEl = document.getElementById("customDialogBody");
       const btnConfirm = document.getElementById("customDialogConfirm");
       const btnCancel = document.getElementById("customDialogCancel");
 
+      box.classList.remove("wide");
       titleEl.textContent = title;
       bodyEl.innerHTML = "";
       const msgDiv = document.createElement("div");
@@ -952,12 +1434,16 @@
       };
     }
 
-    function showCustomFormDialog(title, bodyElements, confirmLabel, onConfirm, hideConfirm = false) {
+    function showCustomFormDialog(title, bodyElements, confirmLabel, onConfirm, hideConfirm = false, isWide = false) {
       const modal = document.getElementById("customDialogModal");
+      const box = document.getElementById("customDialogBox");
       const titleEl = document.getElementById("customDialogTitle");
       const bodyEl = document.getElementById("customDialogBody");
       const btnConfirm = document.getElementById("customDialogConfirm");
       const btnCancel = document.getElementById("customDialogCancel");
+
+      if (isWide) box.classList.add("wide");
+      else box.classList.remove("wide");
 
       titleEl.textContent = title;
       bodyEl.innerHTML = "";
@@ -1119,13 +1605,37 @@
     }
 
     // =========================================================================
-    // 1. LAYAR LOGIN
+    // 1. LAYAR LOGIN (1-REQUEST CEPAT + SESI OTOMATIS 7 HARI)
     // =========================================================================
+    function applyDashboardJson(res, triggerInitialPopup) {
+      startingBalance = Number(res.startingBalance || 0);
+      startingBalanceHistoryList = Array.isArray(res.startingBalanceHistory) ? res.startingBalanceHistory : [];
+      endingBalance = Number(res.endingBalance !== undefined ? res.endingBalance : startingBalance);
+      qrisUrl = res.qrisUrl || "";
+      bankAccountsList = Array.isArray(res.bankAccounts) ? res.bankAccounts : [];
+      const parsedKasNom = Number(res.uangKasNominal || 20000);
+      uangKasNominal = parsedKasNom > 0 ? parsedKasNom : 20000;
+      iuranMenusList = Array.isArray(res.iuranMenus) ? res.iuranMenus : [];
+      iuranPaymentsList = Array.isArray(res.iuranPayments) ? res.iuranPayments : [];
+      meetingsList = Array.isArray(res.meetings) ? res.meetings : [];
+      transactionsList = Array.isArray(res.transactions) ? res.transactions : [];
+      uangKasList = Array.isArray(res.uangKas) ? res.uangKas : [];
+      jadwalPiketList = Array.isArray(res.jadwalPiket) ? res.jadwalPiket : [];
+      absenPiketList = Array.isArray(res.absenPiket) ? res.absenPiket : [];
+      dendaList = Array.isArray(res.denda) ? res.denda : [];
+      usersList = Array.isArray(res.users) ? res.users : [];
+      hasLoadedDashboardOnce = true;
+      checkAndTriggerUserNotifications(triggerInitialPopup);
+    }
+
     function showLoginScreen() {
       setScreenState("LOGIN", false);
       hasShownInitialKasPopup = false;
+      hasLoadedDashboardOnce = false;
       stopIncomingCallPolling();
       stopChatAutoRefresh();
+      stopVoiceNoteAll();
+      cleanupLiveRoom(false);
       currentUserId = "";
       currentUserName = "";
       lastNotifiedCallId = "";
@@ -1164,17 +1674,18 @@
       logoTitle.textContent = "HMSI APP";
 
       const subTitle = document.createElement("div");
-      subTitle.style.fontSize = "14px";
+      subTitle.style.fontSize = "13px";
       subTitle.style.color = COLOR_MUTED;
       subTitle.style.textAlign = "center";
-      subTitle.style.padding = "12px 0 32px 0";
+      subTitle.style.padding = "12px 0 30px 0";
       subTitle.style.whiteSpace = "pre-line";
-      subTitle.textContent = "Sistem Informasi Manajemen & Keuangan\nHimpunan Mahasiswa Sistem Informasi";
+      subTitle.textContent = "Sistem Informasi Manajemen & Keuangan\nHimpunan Mahasiswa Sistem Informasi\n(Sesi login otomatis aktif selama 7 hari)";
 
       const card = createCardLayout();
       const etUser = createInput("Masukkan Username");
       const etPass = createInput("Masukkan Password", true, false);
 
+      let btnLogin;
       const doLogin = () => {
         const u = etUser.value.trim();
         const p = etPass.value.trim();
@@ -1182,11 +1693,13 @@
           toast("Isi Username dan Password terlebih dahulu!");
           return;
         }
-        toast("Menghubungkan ke Google Sheets HMSI...");
+        btnLogin.disabled = true;
+        btnLogin.textContent = "⏳ Menghubungkan...";
         ApiService.post({
           action: "login",
           username: u,
-          password: p
+          password: p,
+          includeDashboard: true
         }, (res) => {
           if (res.status === "success" && res.user) {
             const userObj = res.user;
@@ -1197,15 +1710,24 @@
             const rawRole = optSmart(userObj, "role", "status") || "User Biasa";
             currentUserRole = rawRole.toLowerCase() === "user basa" ? "User Biasa" : rawRole;
             currentUserDivisi = optSmart(userObj, "divisi", "divisi_jabatan");
-            startIncomingCallPolling();
-            refreshAllDataAndShow(true, () => showDashboardScreen());
+            saveUserSession();
+
+            if (res.dashboard && res.dashboard.status === "success") {
+              applyDashboardJson(res.dashboard, true);
+              startIncomingCallPolling();
+              showDashboardScreen();
+            } else {
+              bootRestoredSessionWithRetry();
+            }
           } else {
+            btnLogin.disabled = false;
+            btnLogin.textContent = "MASUK KE SISTEM";
             toast(res.message || "Gagal Login");
           }
         });
       };
 
-      const btnLogin = createPrimaryButton("MASUK KE SISTEM", doLogin);
+      btnLogin = createPrimaryButton("MASUK KE SISTEM", doLogin);
       etPass.addEventListener("keydown", (e) => {
         if (e.key === "Enter") doLogin();
       });
@@ -1221,8 +1743,9 @@
       rootContainer.appendChild(container);
     }
 
-    function refreshAllDataAndShow(triggerInitialPopup = false, onDone) {
+    function refreshAllDataAndShow(triggerInitialPopup = false, onDone, onError = null) {
       if (typeof triggerInitialPopup === "function") {
+        onError = onDone || null;
         onDone = triggerInitialPopup;
         triggerInitialPopup = false;
       }
@@ -1231,36 +1754,28 @@
         _ts: Date.now()
       }, (res) => {
         if (res.status === "success") {
-          startingBalance = Number(res.startingBalance || 0);
-          startingBalanceHistoryList = Array.isArray(res.startingBalanceHistory) ? res.startingBalanceHistory : [];
-          endingBalance = Number(res.endingBalance || 0);
-          qrisUrl = res.qrisUrl || "";
-          bankAccountsList = Array.isArray(res.bankAccounts) ? res.bankAccounts : [];
-          const parsedKasNom = Number(res.uangKasNominal || 20000);
-          uangKasNominal = parsedKasNom > 0 ? parsedKasNom : 20000;
-          iuranMenusList = Array.isArray(res.iuranMenus) ? res.iuranMenus : [];
-          iuranPaymentsList = Array.isArray(res.iuranPayments) ? res.iuranPayments : [];
-          meetingsList = Array.isArray(res.meetings) ? res.meetings : [];
-          transactionsList = Array.isArray(res.transactions) ? res.transactions : [];
-          uangKasList = Array.isArray(res.uangKas) ? res.uangKas : [];
-          jadwalPiketList = Array.isArray(res.jadwalPiket) ? res.jadwalPiket : [];
-          absenPiketList = Array.isArray(res.absenPiket) ? res.absenPiket : [];
-          dendaList = Array.isArray(res.denda) ? res.denda : [];
-          usersList = Array.isArray(res.users) ? res.users : [];
-          checkAndTriggerUserNotifications(triggerInitialPopup);
+          applyDashboardJson(res, triggerInitialPopup);
+          if (onDone) onDone();
         } else {
-          toast("Gagal memuat data terbaru: " + (res.message || ""));
+          const msg = res.message || "Koneksi gagal. Periksa sinyal internet.";
+          if (onError) {
+            onError(msg);
+          } else {
+            toast("Gagal memuat data terbaru: " + msg);
+            if (onDone) onDone();
+          }
         }
-        if (onDone) onDone();
       });
     }
-
+    // === AKHIR BAGIAN 1 — TEMPEL BAGIAN 2 TEPAT DI BAWAH BARIS INI ===
     // =========================================================================
     // 2. LAYAR DASHBOARD UTAMA
     // =========================================================================
     function showDashboardScreen(pushHistory = true) {
       setScreenState("DASHBOARD", pushHistory);
       stopChatAutoRefresh();
+      stopVoiceNoteAll();
+      cleanupLiveRoom(false);
       rootContainer.innerHTML = "";
 
       const topRow = document.createElement("div");
@@ -1270,6 +1785,7 @@
       headerCard.style.justifyContent = "center";
       headerCard.appendChild(createLabel(`Halo, ${currentUserName} (@${currentUserUsername}) 👋`, 20, COLOR_YELLOW, true));
       headerCard.appendChild(createLabel(`${currentUserRole} • ${currentUserDivisi}`, 14, COLOR_MUTED, false));
+      headerCard.appendChild(createLabel(`🔐 ${getRemainingSessionDaysLabel()} • Notifikasi Aktif`, 11.5, COLOR_GREEN, true));
       topRow.appendChild(headerCard);
 
       const balanceCard = createCardLayout(COLOR_RED);
@@ -1308,8 +1824,8 @@
         }
       });
 
-      // Fitur Chat & Telepon (dapat diakses semua user)
-      menuItems.push(["💬", "Chat &\nTelepon", () => showChatAndCallHubScreen()]);
+      // Fitur Chat, Telepon & Video Call (dapat diakses semua user)
+      menuItems.push(["💬", "Chat, Telp\n& Video Call", () => showChatAndCallHubScreen()]);
 
       // Fitur Meeting (semua user) & Meeting Setting (Super Admin, Ketua, Wakahim)
       menuItems.push(["📹", "Meeting\nHMSI", () => showMeetingListScreen()]);
@@ -1339,7 +1855,7 @@
         toast("Menyinkronkan data realtime...");
         refreshAllDataAndShow(false, () => showDashboardScreen(false));
       }));
-      bottomBtnRow.appendChild(createSecondaryButton("🚪 Keluar Akun (Logout)", () => showLoginScreen()));
+      bottomBtnRow.appendChild(createSecondaryButton("🚪 Keluar Akun (Logout)", () => performLogout()));
       rootContainer.appendChild(bottomBtnRow);
     }
 
@@ -1561,7 +2077,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // ANAK MENU ACCOUNTING 3A: KELOLA STARTING BALANCE (TERBARU DI ATAS + EDIT/HAPUS KHUSUS SUPER ADMIN)
+    // ANAK MENU ACCOUNTING 3A: KELOLA STARTING BALANCE
     // -------------------------------------------------------------------------
     function showAccSubStartingBalance() {
       setScreenState("ACC_SUB_STARTING");
@@ -1577,8 +2093,7 @@
       infoCard.appendChild(createLabel("Info: Pembayaran Kas, Iuran & Denda yang disetujui otomatis menambah Starting Balance, dan semua Pengeluaran otomatis mengurangi Starting Balance.", 12, COLOR_YELLOW, false));
       rootContainer.appendChild(infoCard);
 
-      const isEditor = isAccountingAccessRole();
-      if (!isEditor) {
+      if (!isAccountingAccessRole()) {
         rootContainer.appendChild(createLabel("Hanya Super Admin, Ketua Organisasi, Wakahim, atau Bendahara yang dapat mengubah Starting Balance secara manual.", 14, COLOR_MUTED, false));
       } else {
         const topFormsRow = document.createElement("div");
@@ -1677,14 +2192,10 @@
               etNew.value = String(newBal);
 
               const formEls = [
-                createLabel("Keterangan:", 12, COLOR_MUTED, false),
-                etMode,
-                createLabel("Saldo Sebelumnya:", 12, COLOR_MUTED, false),
-                etPrev,
-                createLabel("Nominal Transaksi:", 12, COLOR_MUTED, false),
-                etAmt,
-                createLabel("Saldo Menjadi:", 12, COLOR_MUTED, false),
-                etNew
+                createLabel("Keterangan:", 12, COLOR_MUTED, false), etMode,
+                createLabel("Saldo Sebelumnya:", 12, COLOR_MUTED, false), etPrev,
+                createLabel("Nominal Transaksi:", 12, COLOR_MUTED, false), etAmt,
+                createLabel("Saldo Menjadi:", 12, COLOR_MUTED, false), etNew
               ];
 
               showCustomFormDialog("Edit Riwayat Starting Balance", formEls, "Simpan", () => {
@@ -1735,7 +2246,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // ANAK MENU ACCOUNTING 3B: INPUT PENGELUARAN (DENGAN PREVIEW FOTO NOTA)
+    // ANAK MENU ACCOUNTING 3B: INPUT PENGELUARAN
     // -------------------------------------------------------------------------
     function showAccSubInputExpense() {
       setScreenState("ACC_SUB_EXPENSE");
@@ -1810,7 +2321,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // ANAK MENU ACCOUNTING 3C: VERIFIKASI UANG KAS, TAGIHAN IURAN & DENDA (ANTI KLIK DUA KALI)
+    // ANAK MENU ACCOUNTING 3C: VERIFIKASI UANG KAS, TAGIHAN IURAN & DENDA
     // -------------------------------------------------------------------------
     function showAccSubVerification() {
       setScreenState("ACC_SUB_VERIF");
@@ -1889,7 +2400,7 @@
       box.appendChild(createLabel(title, 15, COLOR_TEXT, true));
       if (buktiUrl && buktiUrl.startsWith("http")) {
         box.appendChild(createSecondaryButton("🔍 Lihat Bukti Transfer", () => {
-          window.open(buktiUrl, "_blank");
+          openDriveImageOrLink(buktiUrl, "Bukti Transfer");
         }));
       }
       const btnRow = document.createElement("div");
@@ -2033,7 +2544,7 @@
 
       if (hasQris) {
         qrisCard.appendChild(createSecondaryButton("🔍 Lihat Gambar QRIS Saat Ini", () => {
-          window.open(qrisUrl, "_blank");
+          openDriveImageOrLink(qrisUrl, "QRIS Resmi HMSI");
         }));
       }
 
@@ -2256,7 +2767,7 @@
 
           if (bukti && bukti.startsWith("http")) {
             itemsListEl.appendChild(createSecondaryButton("📎 Lihat Bukti Nota / Dokumen", () => {
-              window.open(bukti, "_blank");
+              openDriveImageOrLink(bukti, "Bukti Transaksi");
             }));
           }
         }
@@ -2538,7 +3049,7 @@
 
       showCustomFormDialog(`Status Iuran: ${namaIuran}`, els, "", null, true);
     }
-    // === AKHIR BAGIAN 1 — TEMPEL BAGIAN 2 TEPAT DI BAWAH BARIS INI ===
+    // === AKHIR BAGIAN 2 — TEMPEL BAGIAN 3 TEPAT DI BAWAH BARIS INI ===
     // =========================================================================
     // 4. MODUL UANG KAS (NOMINAL DINAMIS + TUNAI & NON-TUNAI + PREVIEW + FILTER USER)
     // =========================================================================
@@ -2679,7 +3190,7 @@
           }
           if (urlBukti && urlBukti.startsWith("http")) {
             itemBox.appendChild(createSecondaryButton(`🔍 Lihat Bukti Bayar (${monthName})`, () => {
-              window.open(urlBukti, "_blank");
+              openDriveImageOrLink(urlBukti, `Bukti Kas ${monthName}`);
             }));
           }
         } else {
@@ -2796,7 +3307,9 @@
         if (cat) statusCard.appendChild(createLabel(`Keterangan: ${cat}`, 13, COLOR_TEXT, false));
         if (ts) statusCard.appendChild(createLabel(`Waktu Update: ${ts}`, 12, COLOR_MUTED, false));
         if (url && url.startsWith("http")) {
-          statusCard.appendChild(createSecondaryButton("🔍 Lihat Bukti Bayar Saya", () => window.open(url, "_blank")));
+          statusCard.appendChild(createSecondaryButton("🔍 Lihat Bukti Bayar Saya", () => {
+            openDriveImageOrLink(url, `Bukti Bayar ${namaIuran}`);
+          }));
         }
       }
       rootContainer.appendChild(statusCard);
@@ -2872,21 +3385,23 @@
     }
 
     // =========================================================================
-    // 4C: HUB CHAT & TELEPON (DAPAT DIAKSES SEMUA USER)
+    // 4C: HUB CHAT, TELEPON & VIDEO CALL (100% SAMA DENGAN ANDROID)
     // =========================================================================
     function showChatAndCallHubScreen(pushHistory = true) {
       setScreenState("CHAT_CALL_HUB", pushHistory);
       stopChatAutoRefresh();
+      stopVoiceNoteAll();
+      cleanupLiveRoom(false);
       isChatSelectMode = false;
       selectedChatIds.clear();
       rootContainer.innerHTML = "";
 
       rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
-      rootContainer.appendChild(createLabel("CHAT & TELEPON HMSI", 22, COLOR_YELLOW, true));
-      rootContainer.appendChild(createLabel("Pilih anggota untuk memulai chat (ceklis ✓/✓✓, kirim & download gambar/struk, hapus via checklist) atau panggilan telepon.", 13, COLOR_MUTED, false));
+      rootContainer.appendChild(createLabel("CHAT, TELEPON & VIDEO CALL", 21, COLOR_YELLOW, true));
+      rootContainer.appendChild(createLabel("Pilih anggota untuk memulai Chat (teks, gambar, voice note), Telepon Suara, atau Video Call langsung di halaman ini (terhubung 2-arah dengan APK Android).", 13, COLOR_MUTED, false));
 
       const contactsCard = createCardLayout();
-      contactsCard.appendChild(createLabel("👥 Pilih User Tujuan Chat / Telepon", 17, COLOR_YELLOW, true));
+      contactsCard.appendChild(createLabel("👥 Pilih User Tujuan", 17, COLOR_YELLOW, true));
       const etSearch = createInput("🔍 Cari nama, username, atau divisi...");
       const listBox = document.createElement("div");
 
@@ -2918,9 +3433,15 @@
             chatPeerName = uname;
             showChatRoomScreen();
           }));
-          btnRow.appendChild(createSecondaryButton("📞 Telepon", () => {
-            startVoiceCallToUser(uid, uname);
+          btnRow.appendChild(createSecondaryButton("📞 Telp", () => {
+            startCallToUser(uid, uname, false);
           }));
+          const btnVc = createSecondaryButton("📹 VC", () => {
+            startCallToUser(uid, uname, true);
+          });
+          btnVc.style.backgroundColor = COLOR_GREEN;
+          btnVc.style.fontWeight = "700";
+          btnRow.appendChild(btnVc);
 
           row.appendChild(btnRow);
           listBox.appendChild(row);
@@ -2963,55 +3484,49 @@
               const receiverName = optSmart(cl, "Receiver_Nama", "receiver_nama");
               const st = optSmart(cl, "Status", "status");
               const ts = optSmart(cl, "Timestamp_Str", "timestamp_str");
+              const cType = optSmart(cl, "Call_Type", "call_type") || "VOICE";
+              const isVidType = cType.toUpperCase() === "VIDEO";
               const isOutgoing = callerId.toLowerCase() === currentUserId.toLowerCase() || callerName.toLowerCase() === currentUserName.toLowerCase();
               const otherId = isOutgoing ? receiverId : callerId;
               const otherName = isOutgoing ? receiverName : callerName;
-              const dirLabel = isOutgoing ? `📤 Keluar ke ${otherName}` : `📥 Masuk dari ${otherName}`;
+              const typeTag = isVidType ? "📹 VC" : "📞 Suara";
+              const dirLabel = isOutgoing ? `📤 Keluar (${typeTag}) ke ${otherName}` : `📥 Masuk (${typeTag}) dari ${otherName}`;
               const stColor = st.toLowerCase() === "accepted" ? COLOR_GREEN : st.toLowerCase() === "ringing" ? COLOR_YELLOW : COLOR_MUTED;
 
               const logBox = document.createElement("div");
               logBox.className = "item-box";
               logBox.appendChild(createLabel(dirLabel, 14, COLOR_TEXT, true));
               logBox.appendChild(createLabel(`Status: ${st} • ${ts}`, 12, stColor, false));
-              logBox.appendChild(createSecondaryButton(`📞 Telepon Ulang ${otherName}`, () => {
-                startVoiceCallToUser(otherId, otherName);
-              }));
+
+              const recallRow = document.createElement("div");
+              recallRow.className = "btn-row";
+              recallRow.appendChild(createSecondaryButton("📞 Telp Ulang", () => startCallToUser(otherId, otherName, false)));
+              recallRow.appendChild(createSecondaryButton("📹 VC Ulang", () => startCallToUser(otherId, otherName, true)));
+              logBox.appendChild(recallRow);
               callContainer.appendChild(logBox);
             });
           }
         } else {
-          callContainer.appendChild(createLabel("Gagal memuat riwayat panggilan.", 13, COLOR_RED, false));
+          callContainer.appendChild(createLabel(`Gagal memuat riwayat panggilan: ${res.message || ""}`, 13, COLOR_RED, false));
         }
       });
     }
 
-    function startVoiceCallToUser(targetUserId, targetUserName) {
-      toast(`Menghubungi ${targetUserName}...`);
+    function startCallToUser(targetUserId, targetUserName, isVideo) {
+      toast(isVideo ? `Memulai Video Call ke ${targetUserName}...` : `Menghubungi ${targetUserName}...`);
       ApiService.post({
         action: "initiateCall",
         callerId: currentUserId,
         callerName: currentUserName,
         receiverId: targetUserId,
-        receiverName: targetUserName
+        receiverName: targetUserName,
+        callType: isVideo ? "VIDEO" : "VOICE"
       }, (res) => {
         if (res.status === "success") {
           const callId = res.callId || "";
-          const roomUrl = res.roomUrl || "";
-          showCustomConfirmDialog(
-            `📞 Memanggil ${targetUserName}...`,
-            `Notifikasi panggilan telah dikirim ke HP/Web ${targetUserName}.\n\nKlik 'Masuk Ruang Suara' untuk langsung terhubung (tanpa login Google, otomatis pakai akun ${currentUserName}).`,
-            "🔊 Masuk Ruang Suara",
-            () => {
-              if (roomUrl.startsWith("http")) {
-                window.open(buildNoLoginMeetingUrl(roomUrl, true, false), "_blank");
-              }
-            },
-            "🔴 Akhiri Panggilan",
-            () => {
-              updateCallStatusRemote(callId, "ENDED");
-              toast("Panggilan diakhiri.");
-            }
-          );
+          const roomUrl = res.roomUrl || callId;
+          const roomKey = extractRoomKey(roomUrl || callId);
+          showCallRoomScreen(callId, targetUserName, roomKey, isVideo);
         } else {
           toast(res.message || "Gagal memulai panggilan");
         }
@@ -3019,22 +3534,234 @@
     }
 
     // =========================================================================
-    // 4D: RUANG CHAT PER USER (CEKLIS ✓ / ✓✓, CHECKLIST HAPUS MAX 30 MNT, GAMBAR + DOWNLOAD)
+    // 4D: LAYAR TELEPON & VIDEO CALL 100% NATIVE WEB (AUTO-PUTUS 2-ARAH + ZOOM)
     // =========================================================================
+    function showCallRoomScreen(callId, peerName, roomKey, startWithVideo) {
+      setScreenState("CALL_ROOM");
+      stopChatAutoRefresh();
+      stopVoiceNoteAll();
+      cleanupLiveRoom(false);
+      hideIncomingCallBanner();
+      rootContainer.innerHTML = "";
+
+      activeCallId = callId;
+      activeCallPeerName = peerName;
+      liveCamEnabled = Boolean(startWithVideo);
+      liveMicEnabled = true;
+
+      const topBar = document.createElement("div");
+      topBar.className = "btn-row";
+
+      const btnSwitchCam = createSecondaryButton(useBackCameraInMeeting ? "🔄 Belakang" : "🔄 Depan", () => {
+        if (!liveCamEnabled) {
+          toast("Aktifkan kamera (📷 Video: ON) terlebih dahulu.");
+          return;
+        }
+        if (isWebSharingScreen) {
+          toast("Hentikan Share Screen dulu sebelum mengganti kamera.");
+          return;
+        }
+        useBackCameraInMeeting = !useBackCameraInMeeting;
+        btnSwitchCam.textContent = useBackCameraInMeeting ? "🔄 Belakang" : "🔄 Depan";
+        if (liveLocalVideoEl) startWebLocalCamera(liveLocalVideoEl);
+      });
+
+      const btnShareCall = createSecondaryButton("🖥️ Share", () => {
+        if (isWebSharingScreen) {
+          stopWebLiveShareScreen();
+        } else {
+          startWebLiveShareScreen();
+        }
+      });
+
+      const btnEndCall = createPrimaryButton("🔴 AKHIRI", () => {
+        cleanupLiveRoom(true);
+        toast(`Panggilan dengan ${peerName} diakhiri.`);
+        showChatAndCallHubScreen();
+      });
+      btnEndCall.style.backgroundColor = "#B91C1C";
+
+      topBar.appendChild(btnSwitchCam);
+      topBar.appendChild(btnShareCall);
+      topBar.appendChild(btnEndCall);
+      rootContainer.appendChild(topBar);
+
+      const headerCard = createCardLayout();
+      headerCard.style.padding = "14px 18px";
+      headerCard.appendChild(createLabel(startWithVideo ? "📹 VIDEO CALL HMSI (NATIVE WEB ↔ ANDROID)" : "📞 PANGGILAN SUARA HMSI (NATIVE WEB ↔ ANDROID)", 12, COLOR_YELLOW, true));
+      headerCard.appendChild(createLabel(`${peerName} • Akun kamu: ${currentUserName}`, 15, COLOR_TEXT, true));
+      rootContainer.appendChild(headerCard);
+
+      const tvLiveStatus = createLabel(`🔄 Menghubungkan ke ${peerName}...`, 13, COLOR_YELLOW, true);
+      activeLiveStatusLabel = tvLiveStatus;
+      rootContainer.appendChild(tvLiveStatus);
+
+      function syncShareCallUi() {
+        if (isWebSharingScreen) {
+          btnShareCall.textContent = "⏹️ Stop Share";
+          btnShareCall.style.backgroundColor = COLOR_GREEN;
+        } else {
+          btnShareCall.textContent = "🖥️ Share";
+          btnShareCall.style.backgroundColor = "#334155";
+        }
+      }
+      syncShareCallUi();
+      onWebShareStateChanged = () => {
+        if (currentScreenState === "CALL_ROOM") syncShareCallUi();
+      };
+
+      // Area Lawan Bicara (Proporsional + Ketuk untuk Zoom)
+      const remoteBox = document.createElement("div");
+      remoteBox.className = "live-peers-grid";
+      remoteBox.appendChild(createLabel(`Menunggu ${peerName} mengangkat panggilan...`, 13, COLOR_MUTED, false));
+      activeRemoteTilesContainer = remoteBox;
+      rootContainer.appendChild(remoteBox);
+
+      // Kartu Kamera Lokal Sendiri (Proporsional Anti-Gepeng)
+      const localCard = createCardLayout();
+      localCard.style.marginTop = "12px";
+      localCard.style.display = startWithVideo ? "flex" : "none";
+      localCard.appendChild(createLabel(`👤 Kamera Kamu (${currentUserName})`, 13, COLOR_YELLOW, true));
+
+      const mediaFrame = document.createElement("div");
+      mediaFrame.className = "live-media-frame";
+      const localVideo = document.createElement("video");
+      localVideo.autoplay = true;
+      localVideo.playsInline = true;
+      localVideo.muted = true;
+      mediaFrame.appendChild(localVideo);
+      localCard.appendChild(mediaFrame);
+      liveLocalVideoEl = localVideo;
+      rootContainer.appendChild(localCard);
+
+      // Toolbar Bawah: Mic ON/OFF & Video ON/OFF
+      const bottomCtrl = document.createElement("div");
+      bottomCtrl.className = "btn-row";
+
+      const btnMicToggle = createSecondaryButton("🎤 Mic: ON", () => {
+        liveMicEnabled = !liveMicEnabled;
+        btnMicToggle.textContent = liveMicEnabled ? "🎤 Mic: ON" : "🔇 Mic: MUTE";
+        btnMicToggle.style.backgroundColor = liveMicEnabled ? "#334155" : COLOR_RED;
+      });
+
+      const btnCamToggle = createSecondaryButton(startWithVideo ? "📷 Video: ON" : "📷 Video: OFF", () => {
+        liveCamEnabled = !liveCamEnabled;
+        btnCamToggle.textContent = liveCamEnabled ? "📷 Video: ON" : "📷 Video: OFF";
+        btnCamToggle.style.backgroundColor = liveCamEnabled ? COLOR_GREEN : "#334155";
+        if (liveCamEnabled) {
+          localCard.style.display = "flex";
+          startWebLocalCamera(localVideo);
+        } else {
+          stopWebLocalCamera();
+          localCard.style.display = "none";
+        }
+      });
+      if (startWithVideo) btnCamToggle.style.backgroundColor = COLOR_GREEN;
+
+      bottomCtrl.appendChild(btnMicToggle);
+      bottomCtrl.appendChild(btnCamToggle);
+      rootContainer.appendChild(bottomCtrl);
+
+      if (startWithVideo) {
+        startWebLocalCamera(localVideo);
+      }
+      startNativeLiveRoomSession(roomKey, false);
+    }
+
+    // =========================================================================
+    // 4E: RUANG CHAT PER USER (TOMBOL SILANG X FOTO, VOICE NOTE, CEKLIS ✓/✓✓, RETRY)
+    // =========================================================================
+    function stopVoiceNotePlayback() {
+      if (vnAudioPlayer) {
+        try { vnAudioPlayer.pause(); } catch (e) {}
+        vnAudioPlayer = null;
+      }
+      activePlayingVnId = "";
+    }
+
+    function stopVoiceNoteAll() {
+      if (vnTimerInterval) {
+        clearInterval(vnTimerInterval);
+        vnTimerInterval = null;
+      }
+      isVnRecording = false;
+      if (vnMediaRecorder && vnMediaRecorder.state !== "inactive") {
+        try { vnMediaRecorder.stop(); } catch (e) {}
+      }
+      vnMediaRecorder = null;
+      if (vnMicStream) {
+        vnMicStream.getTracks().forEach((t) => t.stop());
+        vnMicStream = null;
+      }
+      stopVoiceNotePlayback();
+    }
+
+    function clearDraftVoiceNote() {
+      stopVoiceNotePlayback();
+      if (vnDraftUrl) {
+        try { URL.revokeObjectURL(vnDraftUrl); } catch (e) {}
+      }
+      vnDraftBlob = null;
+      vnDraftUrl = "";
+      vnDurationStr = "00:00";
+    }
+
+    function playRemoteVoiceNote(chatId, audioUrl, btnPlay) {
+      stopVoiceNotePlayback();
+      const fileId = extractDriveFileId(audioUrl);
+      const playSrc = fileId
+        ? `https://drive.google.com/uc?export=open&id=${fileId}`
+        : audioUrl;
+
+      btnPlay.textContent = "⏳ Memuat...";
+      const audio = new Audio(playSrc);
+      vnAudioPlayer = audio;
+      activePlayingVnId = chatId;
+
+      audio.onplaying = () => {
+        btnPlay.textContent = "⏹️ Stop VN";
+        btnPlay.style.backgroundColor = "#B91C1C";
+      };
+      audio.onended = () => {
+        activePlayingVnId = "";
+        btnPlay.textContent = "▶️ Putar VN";
+        btnPlay.style.backgroundColor = COLOR_GREEN;
+      };
+      audio.onerror = () => {
+        activePlayingVnId = "";
+        btnPlay.textContent = "▶️ Putar VN";
+        btnPlay.style.backgroundColor = COLOR_GREEN;
+        toast("Browser memblokir pemutaran langsung Google Drive. Membuka file audio di tab baru...");
+        window.open(audioUrl, "_blank");
+      };
+      audio.play().catch(() => {
+        activePlayingVnId = "";
+        btnPlay.textContent = "▶️ Putar VN";
+        btnPlay.style.backgroundColor = COLOR_GREEN;
+        window.open(audioUrl, "_blank");
+      });
+    }
+
     function showChatRoomScreen() {
       setScreenState("CHAT_ROOM");
       stopChatAutoRefresh();
+      stopVoiceNoteAll();
+      clearDraftVoiceNote();
+      isChatLoadInFlight = false;
       isChatSelectMode = false;
       selectedChatIds.clear();
       rootContainer.innerHTML = "";
 
       let lastServerNowMs = Date.now();
+      let hasLoadedChatOnce = false;
 
       const topRow = document.createElement("div");
       topRow.className = "btn-row";
 
       const btnBack = createSecondaryButton("← Kembali", () => {
         stopChatAutoRefresh();
+        stopVoiceNoteAll();
+        clearDraftVoiceNote();
         isChatSelectMode = false;
         selectedChatIds.clear();
         showChatAndCallHubScreen();
@@ -3047,17 +3774,24 @@
         renderMessages(chatMessagesList, lastServerNowMs, false);
       });
 
-      const btnCallPeer = createPrimaryButton("📞 Telepon", () => {
-        startVoiceCallToUser(chatPeerId, chatPeerName);
+      const btnCallPeer = createPrimaryButton("📞 Telp", () => {
+        startCallToUser(chatPeerId, chatPeerName, false);
       });
+
+      const btnVcPeer = createSecondaryButton("📹 VC", () => {
+        startCallToUser(chatPeerId, chatPeerName, true);
+      });
+      btnVcPeer.style.backgroundColor = COLOR_GREEN;
+      btnVcPeer.style.fontWeight = "700";
 
       topRow.appendChild(btnBack);
       topRow.appendChild(btnToggleSelect);
       topRow.appendChild(btnCallPeer);
+      topRow.appendChild(btnVcPeer);
       rootContainer.appendChild(topRow);
 
       rootContainer.appendChild(createLabel(`💬 Chat dengan ${chatPeerName}`, 20, COLOR_YELLOW, true));
-      rootContainer.appendChild(createLabel("✓ Terkirim • ✓✓ Dibaca • Klik '☑️ Pilih' untuk hapus pesan via checklist (max 30 menit).", 12, COLOR_MUTED, false));
+      rootContainer.appendChild(createLabel("✓ Terkirim • ✓✓ Dibaca • Foto + ✖ Batal • Voice Note • Checklist Hapus (max 30 mnt).", 12, COLOR_MUTED, false));
 
       const selectActionBar = document.createElement("div");
       selectActionBar.className = "btn-row";
@@ -3120,7 +3854,7 @@
       function renderMessages(messages, serverNowMs, scrollToBottom) {
         msgScroll.innerHTML = "";
         if (!messages || messages.length === 0) {
-          msgScroll.appendChild(createLabel(`Belum ada percakapan dengan ${chatPeerName}. Mulai kirim pesan atau struk di bawah!`, 13, COLOR_MUTED, false));
+          msgScroll.appendChild(createLabel(`Belum ada percakapan dengan ${chatPeerName}. Mulai kirim pesan, gambar, atau voice note di bawah!`, 13, COLOR_MUTED, false));
           return;
         }
 
@@ -3134,6 +3868,8 @@
           const textMsg = optSmart(m, "Message_Text", "message_text");
           const imgUrl = optSmart(m, "Image_URL", "image_url");
           const imgDlUrl = optSmart(m, "Image_Download_URL", "image_download_url");
+          const audioUrl = optSmart(m, "Audio_URL", "audio_url");
+          const audioDur = optSmart(m, "Audio_Duration", "audio_duration") || "00:00";
           const tsMs = Number(optSmart(m, "Timestamp_Ms", "timestamp_ms")) || 0;
           const tsStr = optSmart(m, "Timestamp_Str", "timestamp_str");
           const isDeleted = optSmart(m, "Is_Deleted", "is_deleted").toUpperCase() === "TRUE";
@@ -3183,13 +3919,35 @@
               const imgBtnRow = document.createElement("div");
               imgBtnRow.className = "btn-row";
               imgBtnRow.appendChild(createSecondaryButton("🔍 Lihat", () => {
-                window.open(imgUrl, "_blank");
+                openDriveImageOrLink(imgUrl, `Gambar Chat dari ${sName}`);
               }));
               const dlTarget = (imgDlUrl && imgDlUrl.startsWith("http")) ? imgDlUrl : imgUrl;
               imgBtnRow.appendChild(createSecondaryButton("⬇️ Download", () => {
                 downloadImageToDevice(dlTarget, `HMSI_Chat_${chatId}.jpg`);
               }));
               bubble.appendChild(imgBtnRow);
+            }
+            if (audioUrl && audioUrl.startsWith("http")) {
+              bubble.appendChild(createLabel(`🎤 Voice Note (${audioDur})`, 12, COLOR_BLUE_READ, true));
+              const vnRow = document.createElement("div");
+              vnRow.className = "btn-row";
+              const isThisPlaying = (activePlayingVnId === chatId);
+              const btnPlayVn = createPrimaryButton(isThisPlaying ? "⏹️ Stop VN" : "▶️ Putar VN", () => {
+                if (activePlayingVnId === chatId) {
+                  stopVoiceNotePlayback();
+                  btnPlayVn.textContent = "▶️ Putar VN";
+                  btnPlayVn.style.backgroundColor = COLOR_GREEN;
+                } else {
+                  playRemoteVoiceNote(chatId, audioUrl, btnPlayVn);
+                }
+              });
+              btnPlayVn.style.backgroundColor = isThisPlaying ? "#B91C1C" : COLOR_GREEN;
+              btnPlayVn.style.color = COLOR_TEXT;
+              vnRow.appendChild(btnPlayVn);
+              vnRow.appendChild(createSecondaryButton("⬇️ Simpan", () => {
+                downloadImageToDevice(audioUrl, `HMSI_VN_${chatId}.m4a`);
+              }));
+              bubble.appendChild(vnRow);
             }
 
             if (isMine) {
@@ -3220,6 +3978,8 @@
       }
 
       function loadChatRoomMessages(scrollToBottom = true) {
+        if (isChatLoadInFlight) return;
+        isChatLoadInFlight = true;
         ApiService.post({
           action: "getChatAndCallData",
           userId: currentUserId,
@@ -3228,15 +3988,25 @@
           peerName: chatPeerName,
           markAsRead: true
         }, (res) => {
+          isChatLoadInFlight = false;
           if (currentScreenState !== "CHAT_ROOM") return;
           if (res.status === "success") {
+            hasLoadedChatOnce = true;
             const newMsgs = Array.isArray(res.messages) ? res.messages : [];
             lastServerNowMs = Number(res.serverNowMs || Date.now());
             if (isChatSelectMode && msgScroll.childElementCount > 0) return;
-            if (JSON.stringify(newMsgs) !== JSON.stringify(chatMessagesList) || msgScroll.childElementCount === 0) {
+            if (JSON.stringify(newMsgs) !== JSON.stringify(chatMessagesList) || msgScroll.childElementCount <= 1) {
               chatMessagesList = newMsgs;
               renderMessages(chatMessagesList, lastServerNowMs, scrollToBottom);
             }
+          } else if (!hasLoadedChatOnce) {
+            msgScroll.innerHTML = "";
+            msgScroll.appendChild(createLabel(`⚠️ Gagal memuat percakapan: ${res.message || "Periksa koneksi"}`, 13, COLOR_RED, true));
+            msgScroll.appendChild(createPrimaryButton("🔄 Coba Muat Ulang Chat", () => {
+              msgScroll.innerHTML = "";
+              msgScroll.appendChild(createLabel("Memuat riwayat percakapan...", 13, COLOR_MUTED, false));
+              loadChatRoomMessages(true);
+            }));
           }
         });
       }
@@ -3246,27 +4016,178 @@
       composerCard.style.padding = "14px";
       composerCard.style.marginTop = "6px";
 
+      // PREVIEW GAMBAR + TOMBOL SILANG (✖) UNTUK BATAL / HAPUS
+      const attachWrapper = document.createElement("div");
+      attachWrapper.className = "attach-preview-wrapper";
       const ivAttachPreview = document.createElement("img");
-      ivAttachPreview.className = "img-preview";
-      ivAttachPreview.style.maxHeight = "200px";
-
+      const btnClearAttach = document.createElement("button");
+      btnClearAttach.className = "btn-clear-attach";
+      btnClearAttach.textContent = "✖";
+      btnClearAttach.title = "Hapus lampiran gambar";
       const tvAttachStatus = createLabel("", 12, COLOR_GREEN, true);
       tvAttachStatus.style.display = "none";
+
+      btnClearAttach.onclick = () => {
+        pendingChatImgB64 = "";
+        ivAttachPreview.src = "";
+        attachWrapper.style.display = "none";
+        tvAttachStatus.style.display = "none";
+        toast("Lampiran gambar dihapus.");
+      };
+      attachWrapper.appendChild(ivAttachPreview);
+      attachWrapper.appendChild(btnClearAttach);
+
+      // PANEL VOICE NOTE: REKAM -> STOP -> REPLAY / ULANG / HAPUS -> KIRIM
+      const vnDraftPanel = document.createElement("div");
+      vnDraftPanel.className = "vn-draft-panel";
+      const tvVnDraftStatus = createLabel("🎤 Voice Note", 13, COLOR_YELLOW, true);
+      const vnCtrlRow = document.createElement("div");
+      vnCtrlRow.className = "btn-row";
+
+      let btnVnStopRec, btnVnReplay, btnVnReRecord, btnVnDelete;
+
+      function syncVnPanelUi() {
+        const hasBlob = Boolean(vnDraftBlob && vnDraftBlob.size > 0);
+        if (isVnRecording) {
+          vnDraftPanel.style.display = "flex";
+          btnVnStopRec.style.display = "block";
+          btnVnReplay.style.display = "none";
+          btnVnReRecord.style.display = "none";
+          btnVnDelete.style.display = "none";
+        } else if (hasBlob) {
+          vnDraftPanel.style.display = "flex";
+          tvVnDraftStatus.textContent = `🎤 Voice Note siap dikirim (${vnDurationStr}) — Putar dulu sebelum kirim:`;
+          tvVnDraftStatus.style.color = COLOR_GREEN;
+          btnVnStopRec.style.display = "none";
+          btnVnReplay.style.display = "block";
+          btnVnReRecord.style.display = "block";
+          btnVnDelete.style.display = "block";
+        } else {
+          vnDraftPanel.style.display = "none";
+        }
+      }
+
+      async function startDraftVoiceNoteRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast("Browser tidak mendukung perekaman mikrofon.");
+          return;
+        }
+        stopVoiceNoteAll();
+        clearDraftVoiceNote();
+        try {
+          vnMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeCandidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+          const chosenMime = mimeCandidates.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+          vnDraftMime = chosenMime.includes("mp4") ? "audio/mp4" : "audio/webm";
+          vnDraftExt = chosenMime.includes("mp4") ? "m4a" : "webm";
+
+          vnRecordedChunks = [];
+          vnMediaRecorder = chosenMime ? new MediaRecorder(vnMicStream, { mimeType: chosenMime }) : new MediaRecorder(vnMicStream);
+          vnMediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) vnRecordedChunks.push(ev.data);
+          };
+          vnMediaRecorder.onstop = () => {
+            if (vnMicStream) {
+              vnMicStream.getTracks().forEach((t) => t.stop());
+              vnMicStream = null;
+            }
+            if (vnRecordedChunks.length > 0) {
+              vnDraftBlob = new Blob(vnRecordedChunks, { type: vnDraftMime });
+              vnDraftUrl = URL.createObjectURL(vnDraftBlob);
+            }
+            isVnRecording = false;
+            syncVnPanelUi();
+          };
+
+          vnMediaRecorder.start();
+          isVnRecording = true;
+          vnRecordStartMs = Date.now();
+          vnDurationStr = "00:00";
+          tvVnDraftStatus.textContent = "🔴 Merekam Voice Note... 00:00";
+          tvVnDraftStatus.style.color = COLOR_RED;
+          syncVnPanelUi();
+
+          vnTimerInterval = setInterval(() => {
+            if (!isVnRecording) return;
+            const sec = Math.floor((Date.now() - vnRecordStartMs) / 1000);
+            vnDurationStr = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+            tvVnDraftStatus.textContent = `🔴 Merekam Voice Note... ${vnDurationStr}`;
+          }, 400);
+        } catch (err) {
+          stopVoiceNoteAll();
+          toast("Gagal merekam Voice Note: izinkan akses mikrofon di browser.");
+          syncVnPanelUi();
+        }
+      }
+
+      btnVnStopRec = createPrimaryButton("⏹️ Stop Rekam", () => {
+        if (vnTimerInterval) {
+          clearInterval(vnTimerInterval);
+          vnTimerInterval = null;
+        }
+        isVnRecording = false;
+        if (vnMediaRecorder && vnMediaRecorder.state !== "inactive") {
+          vnMediaRecorder.stop();
+        } else {
+          syncVnPanelUi();
+        }
+      });
+      btnVnStopRec.style.backgroundColor = "#B91C1C";
+
+      btnVnReplay = createSecondaryButton("▶️ Replay", () => {
+        if (!vnDraftUrl) return;
+        if (activePlayingVnId === "DRAFT_VN") {
+          stopVoiceNotePlayback();
+          btnVnReplay.textContent = "▶️ Replay";
+        } else {
+          stopVoiceNotePlayback();
+          const a = new Audio(vnDraftUrl);
+          vnAudioPlayer = a;
+          activePlayingVnId = "DRAFT_VN";
+          btnVnReplay.textContent = "⏹️ Stop";
+          a.onended = () => {
+            activePlayingVnId = "";
+            btnVnReplay.textContent = "▶️ Replay";
+          };
+          a.play().catch(() => {
+            activePlayingVnId = "";
+            btnVnReplay.textContent = "▶️ Replay";
+          });
+        }
+      });
+      btnVnReplay.style.backgroundColor = COLOR_GREEN;
+
+      btnVnReRecord = createSecondaryButton("🔄 Ulang", () => {
+        startDraftVoiceNoteRecording();
+      });
+
+      btnVnDelete = createPrimaryButton("✖ Hapus", () => {
+        clearDraftVoiceNote();
+        syncVnPanelUi();
+        toast("Draft Voice Note dihapus.");
+      });
+
+      vnCtrlRow.appendChild(btnVnStopRec);
+      vnCtrlRow.appendChild(btnVnReplay);
+      vnCtrlRow.appendChild(btnVnReRecord);
+      vnCtrlRow.appendChild(btnVnDelete);
+      vnDraftPanel.appendChild(tvVnDraftStatus);
+      vnDraftPanel.appendChild(vnCtrlRow);
 
       const etMsg = createInput(`Tulis pesan untuk ${chatPeerName}...`);
 
       const actionRow = document.createElement("div");
       actionRow.className = "btn-row";
 
-      const btnAttach = createSecondaryButton("📷 Gambar", () => {
+      const btnAttach = createSecondaryButton("📷 Foto", () => {
         const opts = [
           createSecondaryButton("📸 Ambil Foto (Kamera)", () => {
             document.getElementById("customDialogModal").classList.remove("active");
             openLiveCameraModal(false, (dataUrl, b64) => {
               pendingChatImgB64 = b64;
               ivAttachPreview.src = dataUrl;
-              ivAttachPreview.style.display = "block";
-              tvAttachStatus.textContent = "✔ Gambar siap dikirim";
+              attachWrapper.style.display = "block";
+              tvAttachStatus.textContent = "✔ Gambar siap dikirim (tekan ✖ untuk batal)";
               tvAttachStatus.style.display = "block";
             });
           }),
@@ -3275,29 +4196,49 @@
             pickFromGallery((b64, dataUrl) => {
               pendingChatImgB64 = b64;
               ivAttachPreview.src = dataUrl;
-              ivAttachPreview.style.display = "block";
-              tvAttachStatus.textContent = "✔ Gambar siap dikirim";
+              attachWrapper.style.display = "block";
+              tvAttachStatus.textContent = "✔ Gambar siap dikirim (tekan ✖ untuk batal)";
               tvAttachStatus.style.display = "block";
             });
-          }),
-          createSecondaryButton("❌ Hapus Lampiran", () => {
-            document.getElementById("customDialogModal").classList.remove("active");
-            pendingChatImgB64 = "";
-            ivAttachPreview.style.display = "none";
-            tvAttachStatus.style.display = "none";
           })
         ];
         showCustomFormDialog("Lampirkan Gambar / Struk", opts, "", null, true);
       });
 
-      const sendNow = () => {
-        const txt = etMsg.value.trim();
-        if (!txt && !pendingChatImgB64) {
-          toast("Tulis pesan atau lampirkan gambar terlebih dahulu!");
+      const btnRecordVn = createSecondaryButton("🎤 VN", () => {
+        if (isVnRecording) {
+          btnVnStopRec.click();
+        } else {
+          startDraftVoiceNoteRecording();
+        }
+      });
+
+      let btnSend;
+      const sendNow = async () => {
+        if (isVnRecording) {
+          toast("Tekan '⏹️ Stop Rekam' terlebih dahulu sebelum mengirim Voice Note!");
           return;
         }
+        const txt = etMsg.value.trim();
+        const hasVn = Boolean(vnDraftBlob && vnDraftBlob.size > 0);
+        if (!txt && !pendingChatImgB64 && !hasVn) {
+          toast("Tulis pesan, lampirkan foto, atau rekam Voice Note terlebih dahulu!");
+          return;
+        }
+        stopVoiceNotePlayback();
         btnSend.disabled = true;
         btnSend.textContent = "⏳...";
+
+        let audioB64 = "";
+        if (hasVn) {
+          audioB64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || "").split(",")[1] || "");
+            reader.onerror = () => resolve("");
+            reader.readAsDataURL(vnDraftBlob);
+          });
+        }
+
         ApiService.post({
           action: "sendChatMessage",
           senderId: currentUserId,
@@ -3307,15 +4248,22 @@
           messageText: txt,
           base64Image: pendingChatImgB64,
           mimeType: "image/jpeg",
-          fileExtension: "jpg"
+          fileExtension: "jpg",
+          audioBase64: audioB64,
+          audioMimeType: vnDraftMime,
+          audioExtension: vnDraftExt,
+          audioDuration: vnDurationStr
         }, (res) => {
           btnSend.disabled = false;
           btnSend.textContent = "📤 Kirim";
           if (res.status === "success") {
             etMsg.value = "";
             pendingChatImgB64 = "";
-            ivAttachPreview.style.display = "none";
+            ivAttachPreview.src = "";
+            attachWrapper.style.display = "none";
             tvAttachStatus.style.display = "none";
+            clearDraftVoiceNote();
+            syncVnPanelUi();
             loadChatRoomMessages(true);
           } else {
             toast(res.message || "Gagal mengirim pesan");
@@ -3323,16 +4271,18 @@
         });
       };
 
-      const btnSend = createPrimaryButton("📤 Kirim", sendNow);
+      btnSend = createPrimaryButton("📤 Kirim", sendNow);
       etMsg.addEventListener("keydown", (e) => {
         if (e.key === "Enter") sendNow();
       });
 
       actionRow.appendChild(btnAttach);
+      actionRow.appendChild(btnRecordVn);
       actionRow.appendChild(btnSend);
 
-      composerCard.appendChild(ivAttachPreview);
+      composerCard.appendChild(attachWrapper);
       composerCard.appendChild(tvAttachStatus);
+      composerCard.appendChild(vnDraftPanel);
       composerCard.appendChild(etMsg);
       composerCard.appendChild(actionRow);
       rootContainer.appendChild(composerCard);
@@ -3347,11 +4297,11 @@
           return;
         }
         loadChatRoomMessages(false);
-      }, 5000);
+      }, 6500);
     }
 
     function downloadImageToDevice(downloadUrl, fileName) {
-      toast(`⬇️ Mengunduh gambar (${fileName})...`);
+      toast(`⬇️ Mengunduh file (${fileName})...`);
       const a = document.createElement("a");
       a.href = downloadUrl;
       a.download = fileName;
@@ -3361,9 +4311,9 @@
       a.click();
       document.body.removeChild(a);
     }
-
+    // === AKHIR BAGIAN 3 — TEMPEL BAGIAN 4 TEPAT DI BAWAH BARIS INI ===
     // =========================================================================
-    // 4E: MEETING SETTING (KHUSUS SUPER ADMIN, KETUA, WAKAHIM)
+    // 4F: MEETING SETTING (KHUSUS SUPER ADMIN, KETUA, WAKAHIM — NATIVE ROOM)
     // =========================================================================
     function showMeetingSettingScreen() {
       if (!isFullAccessRole()) {
@@ -3372,11 +4322,12 @@
         return;
       }
       setScreenState("MEETING_SETTING");
+      cleanupLiveRoom(false);
       rootContainer.innerHTML = "";
 
       rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
       rootContainer.appendChild(createLabel("MEETING SETTING (HOST HMSI)", 22, COLOR_YELLOW, true));
-      rootContainer.appendChild(createLabel("Buat & kelola ruangan meeting tanpa login Google — peserta otomatis masuk memakai akun Aplikasi HMSI langsung di dalam halaman.", 13, COLOR_MUTED, false));
+      rootContainer.appendChild(createLabel("Buat & kelola ruangan meeting Native langsung di dalam Web & APK (terhubung 2-arah tanpa server luar).", 13, COLOR_MUTED, false));
 
       let selectedDateStr = getTodayFormatted();
       const nowTimeDef = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }).replace(/\./g, ":") + " WIB";
@@ -3400,8 +4351,6 @@
 
       const etJam = createInput("Jam Meeting (contoh: 19:30 WIB)");
       etJam.value = nowTimeDef;
-
-      const spServer = createSpinner(meetingServerOptions.map((s) => s[0]));
       const spStatus = createSpinner(["AKTIF (Langsung Dibuka di Menu Meeting)", "SELESAI (Arsip / Disembunyikan)"]);
 
       const btnBuatRoom = createPrimaryButton("🎬 BUAT RUANGAN MEETING", () => {
@@ -3413,7 +4362,6 @@
         const desk = etDesk.value.trim() || "-";
         const jam = etJam.value.trim() || "Sekarang";
         const stCode = spStatus.selectedIndex === 0 ? "AKTIF" : "SELESAI";
-        const selectedServerBase = meetingServerOptions[spServer.selectedIndex][1];
 
         btnBuatRoom.disabled = true;
         btnBuatRoom.textContent = "⏳ Membuat Ruangan...";
@@ -3424,7 +4372,6 @@
           deskripsi: desk,
           tanggalWaktu: `${selectedDateStr} ${jam}`,
           statusAktif: stCode,
-          serverBaseUrl: selectedServerBase,
           createdBy: `${currentUserName} (${currentUserRole})`
         }, (res) => {
           toast(res.message || "Ruangan Meeting dibuat");
@@ -3437,8 +4384,7 @@
       createCard.appendChild(tvDate);
       createCard.appendChild(dateInput);
       createCard.appendChild(etJam);
-      createCard.appendChild(createLabel("Pilih Server Meeting (Tanpa Login Google):", 12, COLOR_MUTED, false));
-      createCard.appendChild(spServer);
+      createCard.appendChild(createLabel("Mesin Meeting: Native Web + Android APK via Google Cloud HMSI", 12, COLOR_GREEN, true));
       createCard.appendChild(createLabel("Status Ruangan:", 12, COLOR_MUTED, false));
       createCard.appendChild(spStatus);
       createCard.appendChild(btnBuatRoom);
@@ -3557,15 +4503,16 @@
     }
 
     // =========================================================================
-    // 4F: MENU MEETING (DAPAT DIAKSES OLEH SEMUA USER)
+    // 4G: MENU MEETING (DAPAT DIAKSES OLEH SEMUA USER)
     // =========================================================================
     function showMeetingListScreen(pushHistory = true) {
       setScreenState("MEETING_LIST", pushHistory);
+      cleanupLiveRoom(false);
       rootContainer.innerHTML = "";
 
       rootContainer.appendChild(createSecondaryButton("← Kembali ke Dashboard", () => showDashboardScreen()));
       rootContainer.appendChild(createLabel("MEETING HMSI", 22, COLOR_YELLOW, true));
-      rootContainer.appendChild(createLabel(`Masuk langsung pakai akun ${currentUserName} di dalam halaman (tanpa login Google & tanpa watermark). Mendukung kamera depan/belakang, suara, Share Screen, serta Screen Record (+suara).`, 13, COLOR_MUTED, false));
+      rootContainer.appendChild(createLabel(`Masuk langsung pakai akun ${currentUserName} (Native Web ↔ APK Android). Mendukung kamera depan/belakang proporsional, suara, Share Screen + Zoom, serta Screen Record (+suara).`, 13, COLOR_MUTED, false));
 
       if (lastWebRecordUrl && !isWebRecording) {
         const recCard = createCardLayout();
@@ -3618,65 +4565,80 @@
     }
 
     // =========================================================================
-    // 4G: RUANG MEETING LIVE WEB (EMBED LANGSUNG DI DALAM HALAMAN, TANPA WATERMARK & TANPA LOGIN)
+    // 4H: RUANG MEETING LIVE NATIVE WEB ↔ ANDROID (PROPORSIONAL + ZOOM + RECORD)
     // =========================================================================
     function showMeetingRoomScreen(meetingObj) {
       setScreenState("MEETING_ROOM");
       activeMeetingObj = meetingObj;
+      cleanupLiveRoom(false);
       rootContainer.innerHTML = "";
 
+      const idMtg = optSmart(meetingObj, "ID_Meeting", "id_meeting") || "MTG";
       const judul = optSmart(meetingObj, "Judul_Meeting", "judul_meeting") || "Meeting HMSI";
       const rawRoomUrl = optSmart(meetingObj, "Room_URL", "room_url");
-      let iframeEl = null;
+      const roomKey = extractRoomKey(rawRoomUrl || idMtg);
 
-      function getCurrentMeetingUrl() {
-        return buildNoLoginMeetingUrl(rawRoomUrl, false, useBackCameraInMeeting);
-      }
+      liveCamEnabled = true;
+      liveMicEnabled = true;
 
       const topBar = document.createElement("div");
       topBar.className = "btn-row";
 
       topBar.appendChild(createSecondaryButton("← Keluar", () => {
-        if (iframeEl) iframeEl.src = "about:blank";
+        cleanupLiveRoom(false);
         showMeetingListScreen();
       }));
 
-      const btnSwitchCamera = createSecondaryButton(useBackCameraInMeeting ? "🔄 Cam: Belakang" : "🔄 Cam: Depan", () => {
+      const btnSwitchCamera = createSecondaryButton(useBackCameraInMeeting ? "🔄 Belakang" : "🔄 Depan", () => {
+        if (isWebSharingScreen) {
+          toast("Hentikan Share Screen dulu sebelum mengganti kamera.");
+          return;
+        }
         useBackCameraInMeeting = !useBackCameraInMeeting;
-        btnSwitchCamera.textContent = useBackCameraInMeeting ? "🔄 Cam: Belakang" : "🔄 Cam: Depan";
+        btnSwitchCamera.textContent = useBackCameraInMeeting ? "🔄 Belakang" : "🔄 Depan";
         toast(useBackCameraInMeeting ? "Mengganti ke Kamera Belakang..." : "Mengganti ke Kamera Depan...");
-        if (iframeEl && rawRoomUrl && rawRoomUrl.startsWith("http")) {
-          iframeEl.src = getCurrentMeetingUrl();
+        if (liveCamEnabled && liveLocalVideoEl) {
+          startWebLocalCamera(liveLocalVideoEl);
         }
       });
       topBar.appendChild(btnSwitchCamera);
 
-      topBar.appendChild(createSecondaryButton("🖥️ Share Screen", () => {
-        toast("Klik ikon Share Screen di bar kontrol bawah di dalam ruang meeting untuk membagikan layar/slide.");
-      }));
-
+      const btnShareScreen = createSecondaryButton("🖥️ Share Screen", () => {
+        if (isWebSharingScreen) {
+          stopWebLiveShareScreen();
+        } else {
+          startWebLiveShareScreen();
+        }
+      });
+      topBar.appendChild(btnShareScreen);
       rootContainer.appendChild(topBar);
-      rootContainer.appendChild(createLabel(`📹 ${judul} • Akun: ${currentUserName}`, 16, COLOR_YELLOW, true));
 
-      // Bar Kontrol Screen Record (+Suara): Mulai Record, Stop Record, dan Tombol Hasil Record
+      rootContainer.appendChild(createLabel(`📹 ${judul} • Akun: ${currentUserName} (Native Web ↔ APK)`, 15, COLOR_YELLOW, true));
+
+      function syncShareButtonUi() {
+        if (isWebSharingScreen) {
+          btnShareScreen.textContent = "⏹️ Stop Share";
+          btnShareScreen.style.backgroundColor = COLOR_GREEN;
+        } else {
+          btnShareScreen.textContent = "🖥️ Share Screen";
+          btnShareScreen.style.backgroundColor = "#334155";
+        }
+      }
+      syncShareButtonUi();
+      onWebShareStateChanged = () => {
+        if (currentScreenState === "MEETING_ROOM") syncShareButtonUi();
+      };
+
+      // Bar Kontrol Screen Record (+Suara)
       const tvRecordStatus = createLabel("", 12, COLOR_MUTED, true);
       const recordRow = document.createElement("div");
       recordRow.className = "btn-row";
 
-      const btnStartRecord = createPrimaryButton("🔴 Mulai Record", () => {
-        startWebScreenRecord(judul);
-      });
-
-      const btnStopRecord = createPrimaryButton("⏹️ Stop Record", () => {
-        stopWebScreenRecord();
-      });
+      const btnStartRecord = createPrimaryButton("🔴 Mulai Record", () => startWebScreenRecord(judul));
+      const btnStopRecord = createPrimaryButton("⏹️ Stop Record", () => stopWebScreenRecord());
       btnStopRecord.style.backgroundColor = "#B91C1C";
-
-      const btnPlayRecord = createSecondaryButton("🎬 Hasil Record", () => {
-        openLastWebRecording();
-      });
+      const btnPlayRecord = createSecondaryButton("🎬 Hasil Record", () => openLastWebRecording());
       btnPlayRecord.style.backgroundColor = COLOR_GREEN;
-      btnPlayRecord.style.color = COLOR_TEXT;
       btnPlayRecord.style.fontWeight = "700";
 
       function syncRecordButtonsUi() {
@@ -3691,7 +4653,7 @@
           tvRecordStatus.textContent = `✔ Rekaman tersimpan: ${lastWebRecordFileName}`;
           tvRecordStatus.style.color = COLOR_GREEN;
         } else {
-          tvRecordStatus.textContent = "Klik 'Mulai Record' lalu pilih tab ini + centang Share Audio agar video & suara meeting terekam.";
+          tvRecordStatus.textContent = "Klik 'Mulai Record' untuk merekam layar meeting beserta suara.";
           tvRecordStatus.style.color = COLOR_MUTED;
         }
       }
@@ -3704,24 +4666,600 @@
       syncRecordButtonsUi();
 
       onWebRecordStateChanged = () => {
-        if (currentScreenState === "MEETING_ROOM") {
-          syncRecordButtonsUi();
-        }
+        if (currentScreenState === "MEETING_ROOM") syncRecordButtonsUi();
       };
 
-      // Ruang Meeting Langsung Tertanam (Embedded) di Dalam Halaman Web
-      iframeEl = document.createElement("iframe");
-      iframeEl.className = "meeting-iframe";
-      iframeEl.allow = "camera *; microphone *; fullscreen *; display-capture *; autoplay *; clipboard-write *; speaker-selection *";
-      iframeEl.allowFullscreen = true;
-      if (rawRoomUrl && rawRoomUrl.startsWith("http")) {
-        iframeEl.src = getCurrentMeetingUrl();
-      } else {
-        toast("URL ruangan meeting tidak valid.");
-      }
-      rootContainer.appendChild(iframeEl);
+      const tvLiveStatus = createLabel("🟢 Terhubung ke Ruang Meeting HMSI...", 12.5, COLOR_GREEN, true);
+      activeLiveStatusLabel = tvLiveStatus;
+      rootContainer.appendChild(tvLiveStatus);
+
+      // Kartu Kamera Lokal Sendiri (Proporsional Anti-Gepeng)
+      const localCard = createCardLayout();
+      localCard.style.marginTop = "6px";
+      localCard.appendChild(createLabel(`👤 Kamera Kamu (${currentUserName})`, 13, COLOR_YELLOW, true));
+
+      const mediaFrame = document.createElement("div");
+      mediaFrame.className = "live-media-frame";
+      const localVideo = document.createElement("video");
+      localVideo.autoplay = true;
+      localVideo.playsInline = true;
+      localVideo.muted = true;
+      const tvCamOff = createLabel("📷 Kamera Dimatikan", 15, COLOR_MUTED, true);
+      tvCamOff.style.display = "none";
+
+      mediaFrame.appendChild(localVideo);
+      mediaFrame.appendChild(tvCamOff);
+      localCard.appendChild(mediaFrame);
+      liveLocalVideoEl = localVideo;
+      rootContainer.appendChild(localCard);
+
+      // Area Peserta Lain (Ketuk Layar untuk Perbesar/Zoom)
+      rootContainer.appendChild(createLabel("👥 Peserta Lain di Ruangan (Ketuk Layar / Tombol Zoom untuk Memperbesar):", 14, COLOR_YELLOW, true));
+      const remoteBox = document.createElement("div");
+      remoteBox.className = "live-peers-grid";
+      remoteBox.appendChild(createLabel("Menunggu peserta lain bergabung ke ruangan ini...", 13, COLOR_MUTED, false));
+      activeRemoteTilesContainer = remoteBox;
+      rootContainer.appendChild(remoteBox);
+
+      // Toolbar Bawah: Mic ON/OFF & Cam ON/OFF
+      const bottomCtrl = document.createElement("div");
+      bottomCtrl.className = "btn-row";
+      bottomCtrl.style.marginTop = "12px";
+
+      const btnMicToggle = createSecondaryButton("🎤 Mic: ON", () => {
+        liveMicEnabled = !liveMicEnabled;
+        btnMicToggle.textContent = liveMicEnabled ? "🎤 Mic: ON" : "🔇 Mic: OFF";
+        btnMicToggle.style.backgroundColor = liveMicEnabled ? "#334155" : COLOR_RED;
+      });
+
+      const btnCamToggle = createSecondaryButton("📷 Cam: ON", () => {
+        liveCamEnabled = !liveCamEnabled;
+        btnCamToggle.textContent = liveCamEnabled ? "📷 Cam: ON" : "🚫 Cam: OFF";
+        btnCamToggle.style.backgroundColor = liveCamEnabled ? "#334155" : COLOR_RED;
+        if (liveCamEnabled) {
+          tvCamOff.style.display = "none";
+          localVideo.style.display = "block";
+          startWebLocalCamera(localVideo);
+        } else {
+          stopWebLocalCamera();
+          localVideo.style.display = "none";
+          tvCamOff.style.display = "block";
+        }
+      });
+
+      bottomCtrl.appendChild(btnMicToggle);
+      bottomCtrl.appendChild(btnCamToggle);
+      rootContainer.appendChild(bottomCtrl);
+
+      startWebLocalCamera(localVideo);
+      startNativeLiveRoomSession(roomKey, false);
     }
 
+    // =========================================================================
+    // ENGINE NATIVE LIVE ROOM WEB ↔ ANDROID (SYNC CLOUD + PCM 8KHZ + ZOOM LIVE)
+    // =========================================================================
+    async function startWebLocalCamera(videoEl) {
+      stopWebLocalCamera();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast("Browser tidak mendukung akses kamera.");
+        return;
+      }
+      try {
+        liveLocalCamStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: useBackCameraInMeeting ? "environment" : "user",
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
+          audio: false
+        });
+        if (videoEl) {
+          videoEl.srcObject = liveLocalCamStream;
+          videoEl.play().catch(() => {});
+        }
+      } catch (err) {
+        toast("Gagal mengakses kamera: izinkan akses kamera di browser.");
+      }
+    }
+
+    function stopWebLocalCamera() {
+      if (liveLocalCamStream) {
+        liveLocalCamStream.getTracks().forEach((t) => t.stop());
+        liveLocalCamStream = null;
+      }
+      if (liveLocalVideoEl) {
+        liveLocalVideoEl.srcObject = null;
+      }
+    }
+
+    function setupFloatingShareListeners() {
+      const btnPause = document.getElementById("btnFloatPauseShare");
+      const btnStop = document.getElementById("btnFloatStopShare");
+      const lblStatus = document.getElementById("floatShareStatus");
+
+      btnPause.onclick = () => {
+        isWebSharePaused = !isWebSharePaused;
+        btnPause.textContent = isWebSharePaused ? "▶️ Lanjut" : "⏸️ Jeda";
+        lblStatus.textContent = isWebSharePaused ? "⏸️ JEDA" : "🖥️ LIVE";
+        lblStatus.style.color = isWebSharePaused ? COLOR_YELLOW : "#22C55E";
+      };
+      btnStop.onclick = () => {
+        stopWebLiveShareScreen();
+      };
+    }
+
+    async function startWebLiveShareScreen() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        toast("Browser ini tidak mendukung Share Screen. Gunakan Chrome/Edge di PC atau APK Android.");
+        return;
+      }
+      stopWebLiveShareScreen();
+      try {
+        liveShareStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 12 },
+          audio: false
+        });
+        liveShareVideoEl = document.createElement("video");
+        liveShareVideoEl.autoplay = true;
+        liveShareVideoEl.playsInline = true;
+        liveShareVideoEl.muted = true;
+        liveShareVideoEl.srcObject = liveShareStream;
+        liveShareVideoEl.play().catch(() => {});
+
+        isWebSharingScreen = true;
+        isWebSharePaused = false;
+        document.getElementById("floatingShareBar").classList.add("active");
+        document.getElementById("btnFloatPauseShare").textContent = "⏸️ Jeda";
+        document.getElementById("floatShareStatus").textContent = "🖥️ LIVE";
+        document.getElementById("floatShareStatus").style.color = "#22C55E";
+
+        liveShareStream.getVideoTracks()[0].onended = () => {
+          stopWebLiveShareScreen();
+        };
+        toast("🖥️ Share Screen aktif! Layar sedang dibagikan ke peserta.");
+        if (onWebShareStateChanged) onWebShareStateChanged();
+      } catch (err) {
+        toast("Share Screen dibatalkan.");
+      }
+    }
+
+    function stopWebLiveShareScreen() {
+      if (liveShareStream) {
+        liveShareStream.getTracks().forEach((t) => t.stop());
+        liveShareStream = null;
+      }
+      liveShareVideoEl = null;
+      isWebSharingScreen = false;
+      isWebSharePaused = false;
+      const bar = document.getElementById("floatingShareBar");
+      if (bar) bar.classList.remove("active");
+      if (onWebShareStateChanged) onWebShareStateChanged();
+    }
+
+    async function startWebLiveAudio() {
+      stopWebLiveAudio();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      try {
+        liveAudioPlayCtx = new AudioCtx();
+        liveNextPlayTime = 0;
+      } catch (e) {}
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        liveAudioMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        liveAudioCaptureCtx = new AudioCtx();
+        const src = liveAudioCaptureCtx.createMediaStreamSource(liveAudioMicStream);
+        const proc = liveAudioCaptureCtx.createScriptProcessor(2048, 1, 1);
+        const targetRate = 8000;
+        const ratio = liveAudioCaptureCtx.sampleRate / targetRate;
+
+        proc.onaudioprocess = (ev) => {
+          if (!isLiveRoomActive || !liveMicEnabled) return;
+          if (outgoingAudioByteLen >= 16000) return;
+          const input = ev.inputBuffer.getChannelData(0);
+          const outLen = Math.max(1, Math.floor(input.length / ratio));
+          const pcmBytes = new Uint8Array(outLen * 2);
+          const dv = new DataView(pcmBytes.buffer);
+          for (let i = 0; i < outLen; i++) {
+            const sample = Math.max(-1, Math.min(1, input[Math.floor(i * ratio)] || 0));
+            dv.setInt16(i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          }
+          outgoingAudioChunks.push(pcmBytes);
+          outgoingAudioByteLen += pcmBytes.length;
+        };
+
+        src.connect(proc);
+        proc.connect(liveAudioCaptureCtx.destination);
+        liveAudioProcessor = proc;
+      } catch (err) {
+        // Jika mikrofon ditolak, peserta tetap bisa menonton video & mendengar suara lawan
+      }
+    }
+
+    function stopWebLiveAudio() {
+      if (liveAudioProcessor) {
+        try { liveAudioProcessor.disconnect(); } catch (e) {}
+        liveAudioProcessor = null;
+      }
+      if (liveAudioCaptureCtx) {
+        try { liveAudioCaptureCtx.close(); } catch (e) {}
+        liveAudioCaptureCtx = null;
+      }
+      if (liveAudioMicStream) {
+        liveAudioMicStream.getTracks().forEach((t) => t.stop());
+        liveAudioMicStream = null;
+      }
+      if (liveAudioPlayCtx) {
+        try { liveAudioPlayCtx.close(); } catch (e) {}
+        liveAudioPlayCtx = null;
+      }
+      outgoingAudioChunks = [];
+      outgoingAudioByteLen = 0;
+    }
+
+    function consumeOutgoingAudioBase64() {
+      if (outgoingAudioChunks.length === 0 || outgoingAudioByteLen === 0) return "";
+      const merged = new Uint8Array(outgoingAudioByteLen);
+      let offset = 0;
+      for (const chunk of outgoingAudioChunks) {
+        merged.set(chunk, offset);
+        offset += chunk.length;
+      }
+      outgoingAudioChunks = [];
+      outgoingAudioByteLen = 0;
+      let bin = "";
+      for (let i = 0; i < merged.length; i++) {
+        bin += String.fromCharCode(merged[i]);
+      }
+      return btoa(bin);
+    }
+
+    function playIncomingPcm8kBase64(b64) {
+      if (!b64 || !liveAudioPlayCtx) return;
+      try {
+        if (liveAudioPlayCtx.state === "suspended") {
+          liveAudioPlayCtx.resume().catch(() => {});
+        }
+        const bin = atob(b64);
+        const byteLen = bin.length - (bin.length % 2);
+        if (byteLen < 2) return;
+        const buf = new ArrayBuffer(byteLen);
+        const u8 = new Uint8Array(buf);
+        for (let i = 0; i < byteLen; i++) u8[i] = bin.charCodeAt(i);
+        const dv = new DataView(buf);
+        const sampleCount = byteLen / 2;
+        const audioBuf = liveAudioPlayCtx.createBuffer(1, sampleCount, 8000);
+        const ch = audioBuf.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) {
+          ch[i] = dv.getInt16(i * 2, true) / 32768.0;
+        }
+        const node = liveAudioPlayCtx.createBufferSource();
+        node.buffer = audioBuf;
+        node.connect(liveAudioPlayCtx.destination);
+        const now = liveAudioPlayCtx.currentTime;
+        const startAt = Math.max(now, liveNextPlayTime);
+        node.start(startAt);
+        liveNextPlayTime = startAt + audioBuf.duration;
+      } catch (e) {}
+    }
+
+    function captureVideoFrameBase64(videoEl, maxSide = 260, quality = 0.42) {
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return "";
+      const ratio = Math.min(1, maxSide / Math.max(videoEl.videoWidth, videoEl.videoHeight));
+      const w = Math.max(100, Math.round(videoEl.videoWidth * ratio));
+      const h = Math.max(100, Math.round(videoEl.videoHeight * ratio));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(videoEl, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      return dataUrl.split(",")[1] || "";
+    }
+
+    function startNativeLiveRoomSession(roomKey, voiceOnly) {
+      activeLiveRoomId = roomKey;
+      isLiveRoomVoiceOnly = Boolean(voiceOnly);
+      isLiveRoomActive = true;
+      isLiveSyncInFlight = false;
+      outgoingAudioSeq = 0;
+      playedPeerAudioSeq = {};
+
+      startWebLiveAudio();
+
+      if (liveSyncTimer) clearInterval(liveSyncTimer);
+      performLiveRoomSyncTick(roomKey, voiceOnly);
+      liveSyncTimer = setInterval(() => {
+        if (!isLiveRoomActive || activeLiveRoomId !== roomKey) return;
+        if (!isLiveSyncInFlight) {
+          performLiveRoomSyncTick(roomKey, voiceOnly);
+        }
+      }, 900);
+    }
+
+    function performLiveRoomSyncTick(roomKey, voiceOnly) {
+      isLiveSyncInFlight = true;
+
+      let audioB64 = "";
+      if (liveMicEnabled) {
+        audioB64 = consumeOutgoingAudioBase64();
+        if (audioB64) outgoingAudioSeq++;
+      } else {
+        outgoingAudioChunks = [];
+        outgoingAudioByteLen = 0;
+      }
+
+      const sharingNow = !voiceOnly && isWebSharingScreen && !isWebSharePaused && liveShareVideoEl;
+      let videoB64 = "";
+      if (!voiceOnly) {
+        if (sharingNow) {
+          videoB64 = captureVideoFrameBase64(liveShareVideoEl, 380, 0.44);
+        } else if (liveCamEnabled && liveLocalVideoEl) {
+          videoB64 = captureVideoFrameBase64(liveLocalVideoEl, 260, 0.42);
+        }
+      }
+
+      ApiService.postFast({
+        action: "syncLiveRoom",
+        roomId: roomKey,
+        userId: currentUserId,
+        userName: currentUserName,
+        userRole: currentUserRole,
+        camEnabled: !voiceOnly && (liveCamEnabled || Boolean(sharingNow)),
+        micEnabled: liveMicEnabled,
+        isSharingScreen: Boolean(sharingNow),
+        videoFrameB64: videoB64,
+        audioChunkB64: audioB64,
+        audioSeq: outgoingAudioSeq
+      }, (res) => {
+        isLiveSyncInFlight = false;
+        if (!isLiveRoomActive || activeLiveRoomId !== roomKey) return;
+        if (res.status === "success") {
+          // AUTO-PUTUS DUA ARAH: jika lawan bicara mengakhiri/menolak, putus otomatis di Web juga
+          if (res.roomEnded) {
+            const endedBy = res.endedBy || "Lawan bicara";
+            const wasCallRoom = (currentScreenState === "CALL_ROOM");
+            cleanupLiveRoom(false);
+            toast(`Panggilan terputus (${endedBy} mengakhiri panggilan).`);
+            if (wasCallRoom) showChatAndCallHubScreen();
+            else showMeetingListScreen();
+            return;
+          }
+          const peers = Array.isArray(res.participants) ? res.participants : [];
+          renderNativeLivePeers(peers, voiceOnly);
+        }
+      });
+    }
+
+    function renderNativeLivePeers(peers, voiceOnly) {
+      const container = activeRemoteTilesContainer;
+      if (!container) return;
+
+      const isCallMode = (currentScreenState === "CALL_ROOM");
+      const totalOnline = peers.length + 1;
+      if (activeLiveStatusLabel) {
+        activeLiveStatusLabel.textContent = isCallMode
+          ? (peers.length > 0 ? `🟢 Terhubung dengan ${activeCallPeerName} (${totalOnline} orang)` : `⏳ Memanggil ${activeCallPeerName}... Menunggu diangkat`)
+          : `🟢 Live Meeting Native (${totalOnline} peserta aktif di ruangan)`;
+        activeLiveStatusLabel.style.color = peers.length > 0 ? COLOR_GREEN : COLOR_YELLOW;
+      }
+
+      container.innerHTML = "";
+      if (peers.length === 0) {
+        container.appendChild(createLabel(
+          isCallMode
+            ? `Menunggu ${activeCallPeerName} bergabung ke panggilan...`
+            : "Belum ada peserta lain di ruangan. Ajak pengurus lain masuk ke ruangan ini.",
+          13, COLOR_MUTED, false
+        ));
+        return;
+      }
+
+      peers.forEach((p, idx) => {
+        const pId = String(p.userId || `P${idx}`);
+        const pName = String(p.userName || "Anggota HMSI");
+        const pRole = String(p.userRole || "");
+        const pCam = Boolean(p.camEnabled);
+        const pMic = Boolean(p.micEnabled);
+        const pShare = Boolean(p.isSharingScreen);
+        const vFrame = String(p.videoFrameB64 || "");
+        const aChunk = String(p.audioChunkB64 || "");
+        const aSeq = Number(p.audioSeq || 0);
+
+        if (aChunk && aSeq > 0 && aSeq !== playedPeerAudioSeq[pId]) {
+          playedPeerAudioSeq[pId] = aSeq;
+          playIncomingPcm8kBase64(aChunk);
+        }
+
+        const tileCard = createCardLayout();
+        tileCard.style.marginBottom = "0";
+        const badge = (pMic ? "🎤" : "🔇") + (!voiceOnly ? (pShare ? " • 🖥️ Share Screen" : pCam ? " • 📹 Video ON" : " • 🎙️ Suara Saja") : "");
+        tileCard.appendChild(createLabel(`${pName} ${pRole ? "(" + pRole + ")" : ""}  ${badge}`, 14, COLOR_YELLOW, true));
+
+        if (!voiceOnly && vFrame) {
+          const dataUrl = `data:image/jpeg;base64,${vFrame}`;
+          if (activeZoomedPeerId === pId) {
+            const zImg = document.getElementById("zoomLiveImg");
+            if (zImg) zImg.src = dataUrl;
+          }
+
+          const imgEl = document.createElement("img");
+          imgEl.className = "remote-peer-img";
+          imgEl.src = dataUrl;
+          imgEl.alt = pName;
+          const zTitle = pShare ? `🖥️ Share Screen — ${pName}` : `📹 Video — ${pName}`;
+          imgEl.onclick = () => openZoomLiveModal(pId, zTitle, dataUrl);
+          tileCard.appendChild(imgEl);
+
+          tileCard.appendChild(createSecondaryButton(pShare ? "🔍 Perbesar / Zoom Share Screen" : "🔍 Perbesar Video", () => {
+            openZoomLiveModal(pId, zTitle, dataUrl);
+          }));
+        } else {
+          tileCard.appendChild(createLabel("🔊 Suara aktif di saluran ini (kamera peserta sedang nonaktif)", 12, COLOR_MUTED, false));
+        }
+
+        container.appendChild(tileCard);
+      });
+    }
+
+    function cleanupLiveRoom(endForAll = false) {
+      const leavingRoom = activeLiveRoomId;
+      const closingCallId = activeCallId;
+      const wasActive = isLiveRoomActive;
+
+      isLiveRoomActive = false;
+      activeLiveRoomId = "";
+      activeCallId = "";
+      activeCallPeerName = "";
+      isLiveSyncInFlight = false;
+      if (liveSyncTimer) {
+        clearInterval(liveSyncTimer);
+        liveSyncTimer = null;
+      }
+
+      dismissZoomDialog();
+      stopWebLiveShareScreen();
+      stopWebLocalCamera();
+      stopWebLiveAudio();
+
+      activeRemoteTilesContainer = null;
+      activeLiveStatusLabel = null;
+      liveLocalVideoEl = null;
+      playedPeerAudioSeq = {};
+
+      if (wasActive && leavingRoom && currentUserId) {
+        const payload = {
+          action: "syncLiveRoom",
+          roomId: leavingRoom,
+          userId: currentUserId,
+          userName: currentUserName
+        };
+        if (endForAll) payload.endRoom = true;
+        else payload.leaveRoom = true;
+        ApiService.postFast(payload, () => {});
+      }
+      if (endForAll && closingCallId) {
+        updateCallStatusRemote(closingCallId, "ENDED", leavingRoom);
+      }
+    }
+
+    // =========================================================================
+    // ZOOM LIVE SHARE SCREEN / VIDEO PESERTA (CUBIT, SCROLL, GESER & TOMBOL ➕➖)
+    // =========================================================================
+    function applyZoomTransform() {
+      zoomScale = Math.max(1.0, Math.min(4.5, zoomScale));
+      const vp = document.getElementById("zoomViewport");
+      const img = document.getElementById("zoomLiveImg");
+      const hint = document.getElementById("zoomLiveHint");
+      if (!vp || !img) return;
+
+      if (zoomScale <= 1.02) {
+        zoomOffX = 0;
+        zoomOffY = 0;
+      } else {
+        const maxDx = (vp.clientWidth * (zoomScale - 1)) / 2;
+        const maxDy = (vp.clientHeight * (zoomScale - 1)) / 2;
+        zoomOffX = Math.max(-maxDx, Math.min(maxDx, zoomOffX));
+        zoomOffY = Math.max(-maxDy, Math.min(maxDy, zoomOffY));
+      }
+      img.style.transform = `translate(${zoomOffX}px, ${zoomOffY}px) scale(${zoomScale})`;
+      if (hint) {
+        hint.textContent = `Zoom: ${Math.round(zoomScale * 100)}% (Live • Cubit / Scroll / Geser untuk melihat detail)`;
+      }
+    }
+
+    function openZoomLiveModal(peerId, title, initialDataUrl) {
+      activeZoomedPeerId = peerId;
+      zoomScale = 1.0;
+      zoomOffX = 0;
+      zoomOffY = 0;
+      document.getElementById("zoomLiveTitle").textContent = title;
+      document.getElementById("zoomLiveImg").src = initialDataUrl;
+      document.getElementById("zoomLiveModal").classList.add("active");
+      applyZoomTransform();
+    }
+
+    function dismissZoomDialog() {
+      activeZoomedPeerId = "";
+      const modal = document.getElementById("zoomLiveModal");
+      if (modal) modal.classList.remove("active");
+    }
+
+    function setupZoomModalListeners() {
+      const vp = document.getElementById("zoomViewport");
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let lastPinchDist = 0;
+
+      document.getElementById("btnZoomIn").onclick = () => { zoomScale += 0.5; applyZoomTransform(); };
+      document.getElementById("btnZoomOut").onclick = () => { zoomScale -= 0.5; applyZoomTransform(); };
+      document.getElementById("btnZoomReset").onclick = () => { zoomScale = 1.0; zoomOffX = 0; zoomOffY = 0; applyZoomTransform(); };
+      document.getElementById("btnZoomClose").onclick = () => dismissZoomDialog();
+
+      vp.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        zoomScale += (e.deltaY < 0 ? 0.25 : -0.25);
+        applyZoomTransform();
+      }, { passive: false });
+
+      vp.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging || zoomScale <= 1.02) return;
+        zoomOffX += (e.clientX - lastX);
+        zoomOffY += (e.clientY - lastY);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        applyZoomTransform();
+      });
+      window.addEventListener("mouseup", () => { isDragging = false; });
+
+      vp.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          lastPinchDist = Math.hypot(dx, dy);
+        } else if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      vp.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && lastPinchDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          zoomScale *= (dist / lastPinchDist);
+          lastPinchDist = dist;
+          applyZoomTransform();
+        } else if (e.touches.length === 1 && isDragging && zoomScale > 1.02) {
+          e.preventDefault();
+          zoomOffX += (e.touches[0].clientX - lastX);
+          zoomOffY += (e.touches[0].clientY - lastY);
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          applyZoomTransform();
+        }
+      }, { passive: false });
+
+      vp.addEventListener("touchend", () => {
+        isDragging = false;
+        lastPinchDist = 0;
+      });
+    }
+
+    // =========================================================================
+    // SCREEN RECORD MEETING WEB (+SUARA)
+    // =========================================================================
     async function startWebScreenRecord(meetingTitle) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
         toast("Browser ini tidak mendukung Screen Record. Gunakan Chrome / Edge di PC atau APK Android.");
@@ -3753,9 +5291,7 @@
             ...webRecDisplayStream.getVideoTracks(),
             ...dest.stream.getAudioTracks()
           ]);
-        } catch (micErr) {
-          // Jika mikrofon tidak diizinkan, lanjut rekam layar + audio tab
-        }
+        } catch (micErr) {}
 
         webRecChunks = [];
         const cleanTitle = String(meetingTitle || "Meeting_HMSI").replace(/[^a-zA-Z0-9_]/g, "_").substring(0, 24);
@@ -3846,7 +5382,52 @@
         document.body.removeChild(a);
       });
 
-      showCustomFormDialog("🎬 Hasil Record Meeting", [vid, btnDownload], "", null, true);
+      showCustomFormDialog("🎬 Hasil Record Meeting", [vid, btnDownload], "", null, true, true);
+    }
+
+    // =========================================================================
+    // IN-APP VIEWER GAMBAR GOOGLE DRIVE (SOLUSI GAMBAR GAGAL BUKA)
+    // =========================================================================
+    function extractDriveFileId(url) {
+      const s = String(url || "");
+      const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return m1[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return m2[1];
+      return "";
+    }
+
+    function openDriveImageOrLink(rawUrl, title = "Pratinjau Gambar") {
+      if (!rawUrl || !rawUrl.startsWith("http")) {
+        toast("Link file tidak valid.");
+        return;
+      }
+      const fileId = extractDriveFileId(rawUrl);
+      const previewUrl = fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200` : rawUrl;
+      const dlUrl = fileId ? `https://drive.google.com/uc?export=download&id=${fileId}` : rawUrl;
+
+      const img = document.createElement("img");
+      img.src = previewUrl;
+      img.alt = title;
+      img.style.width = "100%";
+      img.style.maxHeight = "62vh";
+      img.style.objectFit = "contain";
+      img.style.borderRadius = "10px";
+      img.style.background = "#000";
+
+      const infoLbl = createLabel("Jika file berupa PDF atau gambar tidak tampil, klik tombol Buka di Tab Baru di bawah.", 11.5, COLOR_MUTED, false);
+      img.onerror = () => {
+        img.style.display = "none";
+        infoLbl.textContent = "File ini adalah dokumen / tidak dapat dipratinjau langsung. Klik tombol di bawah untuk membuka atau mengunduh.";
+        infoLbl.style.color = COLOR_YELLOW;
+      };
+
+      const btnRow = document.createElement("div");
+      btnRow.className = "btn-row";
+      btnRow.appendChild(createPrimaryButton("⬇️ Download", () => downloadImageToDevice(dlUrl, `HMSI_${Date.now()}.jpg`)));
+      btnRow.appendChild(createSecondaryButton("🌐 Buka Tab Baru", () => window.open(rawUrl, "_blank")));
+
+      showCustomFormDialog(title, [img, infoLbl, btnRow], "", null, true, true);
     }
 
     function createPaymentInfoDisplayCard() {
@@ -3854,7 +5435,7 @@
       card.appendChild(createLabel("Informasi Pembayaran Resmi HMSI", 16, COLOR_YELLOW, true));
       if (qrisUrl && qrisUrl.startsWith("http")) {
         card.appendChild(createSecondaryButton("🔍 Buka & Scan Gambar QRIS HMSI", () => {
-          window.open(qrisUrl, "_blank");
+          openDriveImageOrLink(qrisUrl, "QRIS Resmi HMSI");
         }));
       } else {
         card.appendChild(createLabel("QRIS: Belum diunggah oleh Bendahara", 13, COLOR_MUTED, false));
@@ -3900,11 +5481,8 @@
       });
 
       const btnDatePicker = createSecondaryButton("📅 Pilih Tanggal Piket (Date Picker)", () => {
-        if (dateInput.showPicker) {
-          dateInput.showPicker();
-        } else {
-          dateInput.focus();
-        }
+        if (dateInput.showPicker) dateInput.showPicker();
+        else dateInput.focus();
       });
 
       const userDisplayNames = usersList.map((u) => `${getUserIdSmart(u)} | ${getUserNameSmart(u)} (${getUserDivisiSmart(u)})`);
@@ -4090,7 +5668,7 @@
           ));
           if (collectiveBeforeUrl && collectiveBeforeUrl.startsWith("http")) {
             actionCard.appendChild(createSecondaryButton("🔍 Lihat Foto BEFORE (Ber-Timestamp & GPS)", () => {
-              window.open(collectiveBeforeUrl, "_blank");
+              openDriveImageOrLink(collectiveBeforeUrl, "Foto BEFORE Piket");
             }));
           }
 
@@ -4127,7 +5705,7 @@
 
           if (myAfterUrl && myAfterUrl.startsWith("http")) {
             actionCard.appendChild(createSecondaryButton("🔍 Lihat Foto AFTER Kamu (Ber-Timestamp & GPS)", () => {
-              window.open(myAfterUrl, "_blank");
+              openDriveImageOrLink(myAfterUrl, "Foto AFTER Piket");
             }));
           }
 
@@ -4287,10 +5865,10 @@
             rowCard.appendChild(createLabel(`Waktu Kirim: ${tsAfter}\nLokasi: ${gps}`, 12, COLOR_MUTED, false));
           }
           if (fBefore && fBefore.startsWith("http")) {
-            rowCard.appendChild(createSecondaryButton("🔍 Lihat Foto Before", () => window.open(fBefore, "_blank")));
+            rowCard.appendChild(createSecondaryButton("🔍 Lihat Foto Before", () => openDriveImageOrLink(fBefore, `Foto Before (${normDate})`)));
           }
           if (fAfter && fAfter.startsWith("http")) {
-            rowCard.appendChild(createSecondaryButton("🔍 Lihat Foto After Saya", () => window.open(fAfter, "_blank")));
+            rowCard.appendChild(createSecondaryButton("🔍 Lihat Foto After Saya", () => openDriveImageOrLink(fAfter, `Foto After (${normDate})`)));
           }
           itemsBox.appendChild(rowCard);
         }
@@ -4439,10 +6017,10 @@
             const btnPhotoRow = document.createElement("div");
             btnPhotoRow.className = "btn-row";
             if (fBefore && fBefore.startsWith("http")) {
-              btnPhotoRow.appendChild(createSecondaryButton("🔍 Foto Before", () => window.open(fBefore, "_blank")));
+              btnPhotoRow.appendChild(createSecondaryButton("🔍 Foto Before", () => openDriveImageOrLink(fBefore, `Foto Before (${uName})`)));
             }
             if (fAfter && fAfter.startsWith("http")) {
-              btnPhotoRow.appendChild(createSecondaryButton("🔍 Foto After", () => window.open(fAfter, "_blank")));
+              btnPhotoRow.appendChild(createSecondaryButton("🔍 Foto After", () => openDriveImageOrLink(fAfter, `Foto After (${uName})`)));
             }
             itemCard.appendChild(btnPhotoRow);
           }
@@ -4704,10 +6282,7 @@
         }
       }
 
-      etSearchUser.addEventListener("input", () => {
-        renderUserList(etSearchUser.value);
-      });
-
+      etSearchUser.addEventListener("input", () => renderUserList(etSearchUser.value));
       renderUserList("");
     }
 
@@ -4729,15 +6304,12 @@
     }
 
     function captureLiveCameraWithPreview(callback) {
-      openLiveCameraModal(true, (dataUrl, b64) => {
-        callback(dataUrl, b64);
-      });
+      openLiveCameraModal(true, (dataUrl, b64) => callback(dataUrl, b64));
     }
 
     function showPhotoOrDocumentChooser(callback) {
       const modal = document.getElementById("chooserModal");
       modal.classList.add("active");
-
       const closeChooser = () => modal.classList.remove("active");
 
       document.getElementById("optLiveCam").onclick = () => {
